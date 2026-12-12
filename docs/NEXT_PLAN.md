@@ -296,3 +296,26 @@ train-only MinMax) so the only differences are target definition and output acti
 All new tests pass offline (`pytest -q`); no tracked file under `results/` changed except additions under
 `results/figures/` and `results/bonus/`; README commands verified; REPORT_MODEL.md, BONUS.md, figure and demo
 exist; the integrity note (H1) is settled by the team, not by an agent.
+
+## WP-F: project cleanup, comments and docs simplification (run after WP-G; not started)
+
+- Goal: keep only the files the course and the report need; simplify code comments and docs without changing behaviour.
+- Blocked until the corrected test runs (WP-G) finish, because they write into `results/`.
+- Inventory first (read-only): list every tracked and untracked file, its size, and whether anything references it
+  (`grep -r` over src/, scripts/, tests/, docs/, README.md). Write `docs/tables/cleanup_inventory.md`.
+- Classes:
+  1. KEEP: source, tests, README, requirements.txt, docs the report cites, data/raw CSV, the final results and
+     figures the report uses, the superseded-run archive only if the report cites it.
+  2. DELETE candidates: superseded or throwaway outputs (`results_superseded_buggy/` once the report is final,
+     stale scratch scripts, unreferenced docs, duplicate figures, generated caches), with the git history as the
+     recovery path.
+  3. REVIEW: anything unclear; ask the human.
+- Approval gate: the human approves the DELETE list before any file is removed. Nothing is deleted without that approval.
+- Code and doc comments: summarise and shorten them. Keep docstrings that describe contracts (inputs, outputs,
+  test-set rules). Remove commentary about past bugs, history and decision logs from code; that belongs in the docs.
+  Behaviour must not change: run the full test suite before and after; the corrected validation run for one seed
+  must reproduce its recorded metrics exactly.
+- Docs: merge duplicates, remove stale status text, keep one source of truth per number (generated tables where
+  possible), and keep every correction note factual.
+- Acceptance: `git status` clean after commits, pytest passes, README paths all exist, no doc cites a deleted file.
+- Dependencies: WP-G (corrected results and report) must be complete first.
