@@ -42,8 +42,9 @@ validation: its best validation loss was at epoch 1 for all three seeds, and its
 mean validation RMSE was 278.5 versus 266.4 for validation persistence (the
 original level model was 815.6 on the same seeds 0-2). The pre-registered
 mechanical rule was satisfied, but the variant has no validated skill over
-persistence, so it was **not adopted and no test pass was run**. See
-`docs/BONUS.md`.
+persistence. A single disclosed test pass (seeds 0-2) confirmed this: the variant's
+test RMSE is 520.2 versus 491.5 for persistence, so it **does not beat persistence
+and was not adopted**. See `docs/BONUS.md`.
 
 ## Setup
 
@@ -239,7 +240,8 @@ repository before submission.
 - **We do not reproduce the paper's values** on the paper's own datasets (13 of
   27 MSE cells and 14 of 27 MAE cells are lower; the rest are higher).
 - The bonus next-day-change variant collapsed to persistence and was **not
-  adopted**; no test pass was run for it.
+  adopted**. It was evaluated once on the test set (a disclosed second use of
+  that period) and is also worse than persistence there.
 - The optional paper-dataset check for the bonus was not done.
 - The EGX CSV's reuse terms are **not yet confirmed** (the source repository
   has no licence).
