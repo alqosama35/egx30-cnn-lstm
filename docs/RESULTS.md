@@ -119,3 +119,39 @@ Reading the table:
   protocol. Any mismatch cannot be blamed on the scaling choice alone.
 - Our reproduction is not yet a verified implementation. Confirming it would need the paper's exact
   look-back and its random seeds, and a look at its code (allowed for missing details, and to be disclosed).
+
+## EGX 30: our scaling vs the paper's whole-series scaling (CNN-LSTM, test set)
+
+Same model, data and seeds; only the scaler's fit scope differs. This is a second test evaluation under the
+paper's scaling, reported as an ablation. The m=5 train-only runs are the protocol result; m=21 and m=42 were
+run only with the paper's scaling. Mean ± std over seeds.
+
+Price scale (EGX 30 points, directly comparable):
+
+| Scaling | m | MAE | RMSE |
+|---|---|---|---|
+| Train-only (protocol) | 5 | 4,803 ± 438 | 5,639 ± 429 |
+| Paper whole-series | 5 | 7,090 ± 10,951 | 7,712 ± 11,463 |
+| Paper whole-series | 21 | 3,851 ± 2,089 | 4,639 ± 2,148 |
+| Paper whole-series | 42 | 5,801 ± 2,505 | 6,659 ± 2,790 |
+
+Scaled scale (NOT comparable across the two scalings, because the scale itself differs):
+
+| Scaling | m | MSE | MAE |
+|---|---|---|---|
+| Train-only (protocol) | 5 | 0.200 ± 0.031 | 0.380 ± 0.035 |
+| Paper whole-series | 5 | 0.075 ± 0.157 | 0.151 ± 0.233 |
+| Paper whole-series | 21 | 0.011 ± 0.009 | 0.082 ± 0.045 |
+| Paper whole-series | 42 | 0.023 ± 0.016 | 0.123 ± 0.053 |
+
+Reading:
+- The scaled-scale numbers look much better under the paper's scaling, but that is a measurement artefact:
+  the paper's min and max span the whole series (about 5,700 to 52,700 points), so the same price error becomes
+  a smaller number on the scaled scale. Do not present these as an improvement.
+- On the price scale, which is the fair comparison, the paper's scaling at the protocol window (m=5) is
+  worse on average (MAE 7,090 vs 4,803) and far less stable across seeds (std 10,951).
+- The paper's scaling with m=21 has a lower average price error (MAE 3,851). That window was not selected
+  on validation, and choosing it now because it scores best on the test set would be test-set selection. It is
+  reported only as an observation for the team to discuss, not as a result.
+- So the test-leakage explanation does not account for the gap in the way the earlier comparison suggested:
+  removing it from the scaling did not improve the protocol window on the price scale.
