@@ -56,9 +56,10 @@ runs 81
 - **We do not reproduce the paper's values.** Ours are lower in 13 of 27 cells for MSE and in 14 of 27 for MAE, so the
   two are about equally often better or worse, but the size of the differences is not small.
 - **Typical gap.** The median of our MSE over the paper's MSE is 1.15 (geometric mean 1.92); for MAE, the median ratio is
-  0.92 (geometric mean 1.30). Median MAE matches the paper's, but MSE is typically larger, and by a lot in some cells.
-- **Largest mismatches** are cells where the paper's MSE is near zero (DOW 2000–19 at 5 days: 0.0004; S&P500 2019–21 at 42 days:
-  0.0004, MAE 0.0152). Our models do not reach that accuracy in those cells.
+  0.92 (geometric mean 1.30). Median MAE is about 8% below the paper's, but MSE is typically larger, and by a lot in some cells.
+- **Largest mismatches** are cells where the paper's MSE is near zero. The worst is S&P500 2019–21 at 42 days: paper MSE 0.0004
+  (MAE 0.0152) against our 0.1021 (MAE 0.2818), about 255 times the paper's MSE. Other large ratios: S&P500 2019–21 at 5 days (26x),
+  DOW 2019–21 at 5 days (18x), DOW 2000–19 at 5 days (15x). Our models do not reach that accuracy in those cells.
 - **Seed spread is large.** In many cells the spread across seeds is as large as the mean, so single-seed comparisons
   with the paper would be unreliable. The paper reports no spread, so we cannot tell whether its values are typical.
 - **Possible causes, not yet tested:** the exact look-back and feature details of the paper, its random seeds and

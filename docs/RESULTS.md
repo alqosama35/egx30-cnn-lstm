@@ -57,7 +57,7 @@ Paper values read from the rendered Table 3 (page 12). Scaled-scale numbers (Min
 | CNN-LSTM, mean of 5 seeds | 0.200 ± 0.031 | 0.380 ± 0.035 |
 | LSTM baseline, mean of 5 seeds | 1.268 ± 2.177 | 0.799 ± 0.784 |
 
-Our CNN-LSTM is about 6x worse in MSE and 3x worse in MAE than the paper's average. The paper does not
+Our CNN-LSTM is about 5.8x worse in MSE and 2.7x worse in MAE than the paper's average (9-cell means). The paper does not
 report results for the baseline in this table; the LSTM benchmark rows are not used here.
 
 ### Why the gap is not a fair test of the method
@@ -78,47 +78,12 @@ Conclusion: under our train-only scaling, the EGX 30 result is far below the pap
 distribution shift explains much of the gap. A fair test of the method needs a decision from the team on
 the scaling rule, which is recorded as an open decision in the deviations log, not changed here.
 
-## Paper reproduction on the paper's own indices (CNN-LSTM, paper's whole-series scaling)
+## Paper reproduction on the paper's own indices
 
-Our code, the paper's datasets and periods, paper's scaling (fitted on the whole series, so the test
-period is used in the scaling). Three seeds per cell; values are mean ± std over seeds, scaled scale.
-Paper values are CNN-LSTM rows of Table 3 (one-step). The paper's DAX "2000–2019" column is the
-24 Oct 2014 – 31 Dec 2019 period. 42-day paper rows are omitted (not legible in our reading).
-
-| Dataset | Paper period | m | Paper MSE | Ours MSE | Paper MAE | Ours MAE |
-|---|---|---|---|---|---|---|
-| DAX | 2014–2019 | 5 | 0.0079 | 0.0040 ± 0.0008 | 0.0827 | 0.0543 ± 0.0086 |
-| DAX | 2014–2019 | 21 | 0.0078 | 0.0750 ± 0.1083 | 0.0742 | 0.2123 ± 0.2027 |
-| DOW | 2000–2019 | 5 | 0.0004 | 0.0061 ± 0.0027 | 0.0162 | 0.0725 ± 0.0196 |
-| DOW | 2000–2019 | 21 | 0.0159 | 0.0211 ± 0.0186 | 0.1178 | 0.1243 ± 0.0840 |
-| S&P500 | 2000–2019 | 5 | 0.0040 | 0.0072 ± 0.0040 | 0.0600 | 0.0810 ± 0.0234 |
-| S&P500 | 2000–2019 | 21 | 0.0033 | 0.0262 ± 0.0183 | 0.0473 | 0.1477 ± 0.0694 |
-| DAX | 2017–2019 | 5 | 0.0539 | 0.0190 ± 0.0037 | 0.2120 | 0.1138 ± 0.0068 |
-| DAX | 2017–2019 | 21 | 0.0632 | 0.0225 ± 0.0006 | 0.2296 | 0.1228 ± 0.0003 |
-| DOW | 2017–2019 | 5 | 0.0154 | 0.0389 ± 0.0626 | 0.1188 | 0.1358 ± 0.1625 |
-| DOW | 2017–2019 | 21 | 0.0148 | 0.0566 ± 0.0513 | 0.1177 | 0.1973 ± 0.1418 |
-| S&P500 | 2017–2019 | 5 | 0.1333 | 0.1060 ± 0.0233 | 0.3520 | 0.3141 ± 0.0351 |
-| S&P500 | 2017–2019 | 21 | 0.1074 | 0.0638 ± 0.0590 | 0.3223 | 0.2118 ± 0.1536 |
-| DAX | 2019–2021 | 5 | 0.0868 | 0.0367 ± 0.0379 | 0.2909 | 0.1739 ± 0.0939 |
-| DAX | 2019–2021 | 21 | 0.1507 | 0.0640 ± 0.0121 | 0.3865 | 0.2504 ± 0.0239 |
-| DOW | 2019–2021 | 5 | 0.0045 | 0.0829 ± 0.0929 | 0.0650 | 0.2454 ± 0.1824 |
-| DOW | 2019–2021 | 21 | 0.1950 | 0.0688 ± 0.0381 | 0.4398 | 0.2522 ± 0.0784 |
-| S&P500 | 2019–2021 | 5 | 0.0032 | 0.0821 ± 0.1226 | 0.0544 | 0.2245 ± 0.2133 |
-| S&P500 | 2019–2021 | 21 | 0.2035 | 0.1357 ± 0.0452 | 0.4479 | 0.3611 ± 0.0653 |
-
-Reading the table:
-- We do not reproduce the paper's numbers. Across the 18 cells, our MSE is lower in 9 and higher in 9;
-  our MAE is lower in 9 and higher in 9. Several cells are close, but the differences are mostly within
-  seed noise.
-- The seed spread is very large in many cells (std close to or above the mean, e.g. DOW and S&P500 2019–2021).
-  A reproduction should show much tighter results; this instability is itself a finding and points to
-  training variance (small data, one LSTM, Huber loss, no shuffling) rather than a clean replication.
-- The paper reports single numbers without seed spread, so we cannot tell whether its values are typical
-  or lucky.
-- Because this uses the paper's whole-series scaling, it is the setting the paper used, not our course
-  protocol. Any mismatch cannot be blamed on the scaling choice alone.
-- Our reproduction is not yet a verified implementation. Confirming it would need the paper's exact
-  look-back and its random seeds, and a look at its code (allowed for missing details, and to be disclosed).
+The full 27-cell comparison (9 datasets × 3 windows, with the paper's and our values) is in
+`docs/REPRODUCTION.md`. Summary: our CNN-LSTM does not reproduce the paper's values. Ours is lower in 13 of 27
+cells for MSE and 14 of 27 for MAE, the median MSE ratio to the paper is 1.15 and the median MAE ratio is 0.92,
+and seed spread is large. The 18-cell table that used to be here covered only 5 and 21 days and has been removed.
 
 ## EGX 30: our scaling vs the paper's whole-series scaling (CNN-LSTM, test set)
 
