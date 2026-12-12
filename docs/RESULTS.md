@@ -107,7 +107,7 @@ Paper values are CNN-LSTM rows of Table 3 (one-step). The paper's DAX "2000–20
 | S&P500 | 2019–2021 | 21 | 0.2035 | 0.1357 ± 0.0452 | 0.4479 | 0.3611 ± 0.0653 |
 
 Reading the table:
-- We do not reproduce the paper's numbers. Across the 18 cells, our MSE is lower in 7 and higher in 11;
+- We do not reproduce the paper's numbers. Across the 18 cells, our MSE is lower in 9 and higher in 9;
   our MAE is lower in 9 and higher in 9. Several cells are close, but the differences are mostly within
   seed noise.
 - The seed spread is very large in many cells (std close to or above the mean, e.g. DOW and S&P500 2019–2021).
