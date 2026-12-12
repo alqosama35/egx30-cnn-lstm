@@ -42,6 +42,13 @@ class Config:
     raw_csv: Path = Path("data/raw/EGX_30_Historical_Data.csv")
     results_dir: Path = Path("results")
 
+    # WP-D bonus variant. "level" is the original next-day-close target with a
+    # ReLU output; "delta" predicts Price[t + 1] - Price[t] with a linear output.
+    # The default leaves every original field and code path unchanged.
+    variant: str = "level"
+    # Variant runs default to their own directory so original rows are untouched.
+    bonus_results_dir: Path = Path("results/bonus")
+
 
 def default_config() -> Config:
     """Return the default configuration."""

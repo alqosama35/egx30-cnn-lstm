@@ -9,10 +9,23 @@ Glorot-Xavier initialisation.
 from src.config import Config
 
 
-def build_cnn_lstm(m: int, n_features: int, cfg: Config):
-    """Build the compiled CNN-LSTM for windows of shape (m, n_features)."""
+def build_cnn_lstm(
+    m: int, n_features: int, cfg: Config, output_activation: str = "relu"
+):
+    """Build the compiled CNN-LSTM for windows of shape (m, n_features).
+
+    ``output_activation`` defaults to the original paper's ``"relu"``. WP-D
+    passes ``"linear"`` with the signed next-day-change target: a ReLU output
+    cannot predict a negative change, so the target and activation change
+    together as one modification.
+    """
     if m < 1 or n_features < 1:
         raise ValueError(f"m and n_features must be >= 1, got m={m}, n_features={n_features}")
+    if output_activation not in ("relu", "linear"):
+        raise ValueError(
+            "output_activation must be 'relu' or 'linear'; "
+            f"got {output_activation!r}"
+        )
 
     # Imported lazily so importing this module does not pull in TensorFlow.
     import tensorflow as tf
@@ -30,7 +43,7 @@ def build_cnn_lstm(m: int, n_features: int, cfg: Config):
             tf.keras.layers.LSTM(units=cfg.lstm_units, activation="tanh"),
             tf.keras.layers.BatchNormalization(),
             tf.keras.layers.Dropout(rate=cfg.dropout),
-            tf.keras.layers.Dense(units=1, activation="relu"),
+            tf.keras.layers.Dense(units=1, activation=output_activation),
         ]
     )
     model.compile(

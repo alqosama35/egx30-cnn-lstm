@@ -5,13 +5,26 @@ Usage::
     python -m src.run_experiment --model {cnn_lstm,baseline} --m {5,21,42} \
         --seed N --stage {val,test} [--confirm-final] [--csv PATH] \
         [--out-dir PATH] [--epochs N] [--patience N] \
-        [--scaler-scope {train,all}]
+        [--scaler-scope {train,all}] [--variant {level,delta}]
 
 The pipeline is always: load and clean the CSV, build the configured features,
 make ``m``-day windows, split chronologically, fit a ``FeatureScaler``, build
 the requested model, and train with early stopping on the validation loss.
 ``--epochs`` and ``--patience`` exist only to keep the smoke tests fast; omit
 them to use the values in :mod:`src.config`.
+
+Target variant (WP-D)
+---------------------
+``--variant level`` (default) is the original next-day-close target with a ReLU
+output. ``--variant delta`` predicts the signed change
+``Price[t + 1] - Price[t]`` with a linear output; the delta is scaled by the
+training delta standard deviation and the prediction is reconstructed to a
+price by adding the close known at prediction time, ``Price[t] + delta_hat``.
+Variant runs are named ``cnn_lstm_delta_m<m>_s<seed>`` and default to the
+``results/bonus`` output directory, so no original run or summary row changes.
+Price-scale metrics are primary. Scaled-scale metrics for the delta variant
+apply the *same* train price min/max as the original to the reconstructed price,
+which keeps the two target definitions comparable (risk R8).
 
 Scaling scope
 -------------
@@ -152,6 +165,16 @@ def build_parser() -> argparse.ArgumentParser:
             "reproduction only)"
         ),
     )
+    parser.add_argument(
+        "--variant",
+        choices=("level", "delta"),
+        default="level",
+        help=(
+            "target/output variant (default: level, the original next-day "
+            "close with a ReLU output); 'delta' predicts the signed next-day "
+            "change with a linear output (CNN-LSTM only)"
+        ),
+    )
     return parser
 
 
@@ -226,6 +249,31 @@ def _run_name(model: str, m: int, seed: int) -> str:
     return f"{model}_m{m}_s{seed}"
 
 
+def _delta_targets(target: np.ndarray, price: np.ndarray) -> np.ndarray:
+    """Return ``Price[t + 1] - Price[t]`` aligned with the feature rows.
+
+    ``build_features`` returns ``target[t] = Price[t + 1]`` for rows
+    ``t = 0 .. N - 1`` where ``N = len(price) - 1``. Subtracting ``Price[t]``
+    therefore yields the signed next-day change for every feature row; window
+    selection uses the target row indices exactly as for the level target.
+    """
+    target = np.asarray(target, dtype=np.float64)
+    price = np.asarray(price, dtype=np.float64)
+
+    if target.ndim != 1 or price.ndim != 1:
+        raise ValueError(
+            "target and price must be 1-D; got shapes "
+            f"{target.shape} and {price.shape}"
+        )
+    if target.shape[0] != price.shape[0] - 1:
+        raise ValueError(
+            "target must have exactly one value per feature row "
+            f"(len(price) - 1); got {target.shape[0]} targets for "
+            f"{price.shape[0]} prices"
+        )
+    return target - price[:-1]
+
+
 # ---------------------------------------------------------------------------
 # Data preparation
 # ---------------------------------------------------------------------------
@@ -246,28 +294,81 @@ def _build_clean_windows(
     return clean_df, split, features, target
 
 
+def _validate_variant(variant: str) -> None:
+    """Reject unknown target variants early and with one message."""
+    if variant not in ("level", "delta"):
+        raise ValueError(f"unknown target variant: {variant!r}")
+
+
 def _fit_scaler(
     split: dict[str, Any],
     features: np.ndarray,
     target: np.ndarray,
     scaler_scope: str,
+    delta: np.ndarray | None = None,
+    variant: str = "level",
 ) -> FeatureScaler:
-    """Fit a ``FeatureScaler`` according to the requested scope.
+    """Fit a ``FeatureScaler`` according to the requested scope and variant.
 
     ``train`` uses the training windows only (deviation D-05). ``all`` uses
     every row of ``X`` and every value of ``y`` from ``build_features``, which
     includes the test period and mirrors the paper's Eq. 11.
+
+    For ``variant="delta"`` the feature and price scalers are fitted exactly as
+    for ``level``; the delta standard deviation is fitted on the same training
+    samples only.
     """
+    _validate_variant(variant)
+    if variant == "delta" and delta is None:
+        raise ValueError("variant='delta' requires the full delta target array")
+
     if scaler_scope == "all":
+        if variant == "delta":
+            return FeatureScaler().fit_delta(features, target, delta)
         return FeatureScaler().fit(features, target)
     if scaler_scope != "train":
         raise ValueError(f"unknown scaler scope: {scaler_scope!r}")
+
     train = split["train"]
+    if variant == "delta":
+        train_idx = np.asarray(train["idx"], dtype=np.intp)
+        return FeatureScaler().fit_delta(
+            train["Xw"], train["yw"], delta[train_idx]
+        )
     return FeatureScaler().fit(train["Xw"], train["yw"])
 
 
+def _split_targets(
+    split: dict[str, Any],
+    price: np.ndarray,
+    delta: np.ndarray,
+    variant: str,
+) -> dict[str, dict[str, np.ndarray]]:
+    """Return per-split training target, last close and price target arrays."""
+    targets: dict[str, dict[str, np.ndarray]] = {}
+    for name, part in split.items():
+        if name in ("boundaries", "counts"):
+            continue
+        idx = np.asarray(part["idx"], dtype=np.intp)
+        if variant == "delta":
+            targets[name] = {
+                "target": delta[idx],
+                "last_price": price[idx],
+            }
+        else:
+            targets[name] = {
+                "target": np.asarray(part["yw"]),
+                "last_price": np.asarray(price[idx]),
+            }
+    return targets
+
+
 def _prepare_train_val_data(
-    csv_path: Path, cfg: Config, m: int, scaler_scope: str = "train"
+    csv_path: Path,
+    cfg: Config,
+    m: int,
+    scaler_scope: str = "train",
+    variant: str = "level",
 ) -> dict[str, Any]:
     """Return scaled train/validation arrays only (never test arrays).
 
@@ -276,53 +377,93 @@ def _prepare_train_val_data(
     evaluation. No validation helper accepts a test argument. With
     ``scaler_scope="all"`` the scaler is still fitted on the whole series, as
     the paper does, so this opt-in scope does use test-period values.
+
+    For ``variant="delta"`` ``y_val`` remains the price level (metrics primary
+    scale) and ``last_close_val`` is ``Price[t]`` for each validation window;
+    ``y_val_scaled`` is the scaled delta used for training only.
     """
+    _validate_variant(variant)
     clean_df, split, features, target = _build_clean_windows(csv_path, cfg, m)
     split.pop("test", None)
 
     train = split["train"]
     val = split["val"]
+    price = clean_df["Price"].to_numpy(dtype=np.float64)
+    delta = _delta_targets(target, price) if variant == "delta" else None
 
-    scaler = _fit_scaler(split, features, target, scaler_scope)
+    scaler = _fit_scaler(
+        split, features, target, scaler_scope, delta=delta, variant=variant
+    )
+    split_targets = _split_targets(split, price, delta, variant)
+    last_close_val = (
+        split_targets["val"]["last_price"] if variant == "delta" else None
+    )
     return {
         "scaler": scaler,
+        "target_mode": variant,
         "counts": {"train": int(len(train["yw"])), "val": int(len(val["yw"]))},
         "x_train": scaler.transform(train["Xw"]),
-        "y_train": scaler.transform_target(train["yw"]),
+        "y_train": scaler.transform_target(split_targets["train"]["target"]),
         "x_val": scaler.transform(val["Xw"]),
         "y_val": np.asarray(val["yw"]),
-        "y_val_scaled": scaler.transform_target(val["yw"]),
+        "y_val_scaled": scaler.transform_target(split_targets["val"]["target"]),
+        "last_close_val": last_close_val,
     }
 
 
 def _prepare_test_data(
-    csv_path: Path, cfg: Config, m: int, scaler_scope: str = "train"
+    csv_path: Path,
+    cfg: Config,
+    m: int,
+    scaler_scope: str = "train",
+    variant: str = "level",
 ) -> dict[str, Any]:
-    """Return scaled train/validation/test arrays plus the price series."""
+    """Return scaled train/validation/test arrays plus the price series.
+
+    For ``variant="delta"`` the three scaled target arrays are scaled deltas,
+    ``y_val``/``y_test`` stay on the price scale and ``last_close_val`` /
+    ``last_close_test`` hold ``Price[t]`` for each window so predictions can be
+    reconstructed as ``Price[t] + delta_hat``.
+    """
+    _validate_variant(variant)
     clean_df, split, features, target = _build_clean_windows(csv_path, cfg, m)
 
     train = split["train"]
     val = split["val"]
     test = split["test"]
+    price = clean_df["Price"].to_numpy(dtype=np.float64)
+    delta = _delta_targets(target, price) if variant == "delta" else None
 
-    scaler = _fit_scaler(split, features, target, scaler_scope)
+    scaler = _fit_scaler(
+        split, features, target, scaler_scope, delta=delta, variant=variant
+    )
+    split_targets = _split_targets(split, price, delta, variant)
+    last_close_val = (
+        split_targets["val"]["last_price"] if variant == "delta" else None
+    )
+    last_close_test = (
+        split_targets["test"]["last_price"] if variant == "delta" else None
+    )
     return {
         "scaler": scaler,
+        "target_mode": variant,
         "counts": {
             "train": int(len(train["yw"])),
             "val": int(len(val["yw"])),
             "test": int(len(test["yw"])),
         },
         "x_train": scaler.transform(train["Xw"]),
-        "y_train": scaler.transform_target(train["yw"]),
+        "y_train": scaler.transform_target(split_targets["train"]["target"]),
         "x_val": scaler.transform(val["Xw"]),
         "y_val": np.asarray(val["yw"]),
-        "y_val_scaled": scaler.transform_target(val["yw"]),
+        "y_val_scaled": scaler.transform_target(split_targets["val"]["target"]),
         "x_test": scaler.transform(test["Xw"]),
         "y_test": np.asarray(test["yw"]),
-        "y_test_scaled": scaler.transform_target(test["yw"]),
+        "y_test_scaled": scaler.transform_target(split_targets["test"]["target"]),
         "test_idx": np.asarray(test["idx"]),
-        "price": clean_df["Price"].to_numpy(dtype=np.float64),
+        "price": price,
+        "last_close_val": last_close_val,
+        "last_close_test": last_close_test,
     }
 
 
@@ -337,22 +478,61 @@ def _predict_scaled(model: Any, x_values: np.ndarray) -> np.ndarray:
     return np.asarray(predictions, dtype=np.float64).reshape(-1)
 
 
+def _metrics_from_predictions(
+    scaler: FeatureScaler,
+    predicted_scaled: np.ndarray,
+    y_price: np.ndarray,
+    y_price_scaled: np.ndarray,
+    last_close: np.ndarray | None = None,
+) -> dict[str, dict[str, float]]:
+    """Return price- and scaled-scale metrics for one prediction array.
+
+    ``level`` is the original definition: price metrics compare the actual and
+    inverse-scaled predicted prices; scaled metrics compare the stored scaled
+    price target with the raw model output.
+
+    ``delta`` reconstructs the price as ``last_close + delta_hat`` first. Price
+    metrics then use that reconstruction; scaled metrics apply the *same* train
+    price min/max (the original model's target scaler) to both the actual and
+    reconstructed prices, so the two target definitions are comparable even
+    though their training scales differ (risk R8).
+    """
+    if scaler.target_mode == "delta":
+        if last_close is None:
+            raise ValueError("delta variant metrics require the last known close")
+        predicted_price = np.asarray(last_close, dtype=np.float64) + (
+            scaler.inverse_target(predicted_scaled)
+        )
+        return {
+            "price": all_metrics(np.asarray(y_price).reshape(-1), predicted_price),
+            "scaled": all_metrics(
+                scaler.transform_price(np.asarray(y_price).reshape(-1)),
+                scaler.transform_price(predicted_price),
+            ),
+        }
+
+    predicted_price = scaler.inverse_target(predicted_scaled)
+    return {
+        "price": all_metrics(np.asarray(y_price).reshape(-1), predicted_price),
+        "scaled": all_metrics(
+            np.asarray(y_price_scaled).reshape(-1), predicted_scaled
+        ),
+    }
+
+
 def _evaluate_validation(
     model: Any,
     scaler: FeatureScaler,
     x_val: np.ndarray,
     y_val: np.ndarray,
     y_val_scaled: np.ndarray,
+    last_close: np.ndarray | None = None,
 ) -> dict[str, dict[str, float]]:
     """Compute price- and scaled-scale metrics for validation predictions."""
     predicted_scaled = _predict_scaled(model, x_val)
-    predicted_price = scaler.inverse_target(predicted_scaled)
-    return {
-        "price": all_metrics(np.asarray(y_val).reshape(-1), predicted_price),
-        "scaled": all_metrics(
-            np.asarray(y_val_scaled).reshape(-1), predicted_scaled
-        ),
-    }
+    return _metrics_from_predictions(
+        scaler, predicted_scaled, y_val, y_val_scaled, last_close
+    )
 
 
 def _evaluate_test(
@@ -361,16 +541,13 @@ def _evaluate_test(
     x_test: np.ndarray,
     y_test: np.ndarray,
     y_test_scaled: np.ndarray,
+    last_close: np.ndarray | None = None,
 ) -> dict[str, dict[str, float]]:
     """Compute price- and scaled-scale metrics for test predictions."""
     predicted_scaled = _predict_scaled(model, x_test)
-    predicted_price = scaler.inverse_target(predicted_scaled)
-    return {
-        "price": all_metrics(np.asarray(y_test).reshape(-1), predicted_price),
-        "scaled": all_metrics(
-            np.asarray(y_test_scaled).reshape(-1), predicted_scaled
-        ),
-    }
+    return _metrics_from_predictions(
+        scaler, predicted_scaled, y_test, y_test_scaled, last_close
+    )
 
 
 def _persistence_metrics(
@@ -490,14 +667,27 @@ def main(argv: Sequence[str] | None = None) -> int:
     if overrides:
         cfg = replace(cfg, **overrides)
 
+    variant: str = args.variant
+    if variant == "delta" and args.model != "cnn_lstm":
+        _refuse("--variant delta is only supported with --model cnn_lstm")
+        return 2
+    cfg = replace(cfg, variant=variant)
+
     csv_path = Path(args.csv) if args.csv is not None else Path(cfg.raw_csv)
-    out_dir = Path(args.out_dir) if args.out_dir is not None else Path(cfg.results_dir)
+    if args.out_dir is not None:
+        out_dir = Path(args.out_dir)
+    elif variant == "delta":
+        out_dir = Path(cfg.bonus_results_dir)
+    else:
+        out_dir = Path(cfg.results_dir)
     model_name: str = args.model
+    # The variant gets its own run/row name so original artifacts are untouched.
+    effective_model = "cnn_lstm_delta" if variant == "delta" else model_name
     m: int = args.m
     seed: int = args.seed
     stage: str = args.stage
     scaler_scope: str = args.scaler_scope
-    run_dir = out_dir / _run_name(model_name, m, seed)
+    run_dir = out_dir / _run_name(effective_model, m, seed)
 
     if stage == "test":
         if not args.confirm_final:
@@ -517,9 +707,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     started = time.perf_counter()
 
     data = (
-        _prepare_test_data(csv_path, cfg, m, scaler_scope)
+        _prepare_test_data(csv_path, cfg, m, scaler_scope, variant)
         if stage == "test"
-        else _prepare_train_val_data(csv_path, cfg, m, scaler_scope)
+        else _prepare_train_val_data(csv_path, cfg, m, scaler_scope, variant)
     )
 
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -527,7 +717,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     set_seeds(seed)
     if model_name == "cnn_lstm":
-        model = build_cnn_lstm(m, n_features, cfg)
+        if variant == "delta":
+            model = build_cnn_lstm(
+                m, n_features, cfg, output_activation="linear"
+            )
+        else:
+            # Keep the original call path byte-for-byte for the default model.
+            model = build_cnn_lstm(m, n_features, cfg)
     else:
         model = build_baseline(m, n_features, cfg)
 
@@ -553,10 +749,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             data["x_val"],
             data["y_val"],
             data["y_val_scaled"],
+            data.get("last_close_val"),
         )
         _write_json(
             {
-                "model": model_name,
+                "model": effective_model,
                 "m": m,
                 "seed": seed,
                 "stage": "val",
@@ -568,7 +765,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             run_dir / "val_metrics.json",
         )
         _append_summary_val(
-            out_dir / "summary_val.csv", model_name, m, seed, metrics, history
+            out_dir / "summary_val.csv",
+            effective_model,
+            m,
+            seed,
+            metrics,
+            history,
         )
     else:
         metrics = _evaluate_test(
@@ -577,6 +779,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             data["x_test"],
             data["y_test"],
             data["y_test_scaled"],
+            data.get("last_close_test"),
         )
         persistence_path = out_dir / "persistence_test.json"
         if not persistence_path.exists():
@@ -588,7 +791,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         _write_json(
             {
-                "model": model_name,
+                "model": effective_model,
                 "m": m,
                 "seed": seed,
                 "scaler_scope": scaler_scope,
@@ -604,12 +807,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     wall_time = time.perf_counter() - started
     _write_json(
         _build_run_info(
-            model_name, m, seed, stage, cfg, data["counts"], wall_time, scaler_scope
+            effective_model,
+            m,
+            seed,
+            stage,
+            cfg,
+            data["counts"],
+            wall_time,
+            scaler_scope,
         ),
         run_dir / "run_info.json",
     )
 
-    print(f"[{stage}] {model_name} m={m} seed={seed} -> {run_dir}")
+    print(f"[{stage}] {effective_model} m={m} seed={seed} -> {run_dir}")
     return 0
 
 
