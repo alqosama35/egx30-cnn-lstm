@@ -1,6 +1,6 @@
 # Bonus: next-day change variant of the CNN-LSTM (EGX 30, m=5)
 
-> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded and are kept in git history (`results_superseded_buggy/` was archived, see git log).
+> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded. The superseded results are no longer in the repository; they were included in commit f9c5b84 and are not part of the corrected results.
 
 ## Change
 One change only: the target is the next-day change `Price[t+1] - Price[t]` (scaled by the training change

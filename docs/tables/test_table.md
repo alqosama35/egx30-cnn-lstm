@@ -15,7 +15,7 @@ Price-scale errors are in EGX 30 points and are directly comparable across arms.
 | LSTM baseline, m = 21 (seeds 0-4, n=5) | 13,442.0 ± 13,193.1 | 344,056,208.2 ± 442,230,903.3 | 14,264.5 ± 13,256.1 |
 | CNN-LSTM bonus variant, change target, m = 5 (seeds 0-2, n=3) | 379.3 ± 2.4 | 270,561.7 ± 2,692.7 | 520.2 ± 2.6 |
 
-The original seeds 0-2 comparison at m = 5 is **not available**: the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only (no `test_final.json`). The superseded m = 5 test runs in `results_superseded_buggy/` are deliberately not used, so that row is dropped.
+The original seeds 0-2 comparison at m = 5 is **not available**: the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only (no `test_final.json`). The superseded m = 5 test runs are no longer in the repository, so that row is dropped.
 
 ## Table B: scaled scale (secondary)
 

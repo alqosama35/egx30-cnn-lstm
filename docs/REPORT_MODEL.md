@@ -44,7 +44,7 @@ Model total: **83,681 parameters**, of which **83,425** are trainable and **256*
 
 ## Paper versus ours
 
-`Same? = Yes` means the value or choice matches the paper; `No` marks a difference and the last column gives the reason. Deviation IDs refer to the log in `docs/PLAN.md`; supporting measurements are in `docs/dataset_report.md` and `docs/RESULTS.md`.
+`Same? = Yes` means the value or choice matches the paper; `No` marks a difference and the last column gives the reason. Deviation IDs refer to the log in `docs/DEVIATIONS.md`; supporting measurements are in `docs/dataset_report.md` and `docs/RESULTS.md`.
 
 | Parameter | Paper (source) | Ours (config/source) | Same? | Difference and reason |
 |---|---|---|---|---|
@@ -84,4 +84,4 @@ Model total: **83,681 parameters**, of which **83,425** are trainable and **256*
 - **D-04 (price column):** no difference. `Price` is the close; the `Change %` check in `docs/dataset_report.md` confirms it.
 - **D-05 (scaler fit):** the paper says "training part"; this study fits the scaler on the first 72% of rows only, excluding validation and test. `docs/RESULTS.md` measures the paper's whole-series MinMax as a separate ablation.
 
-`docs/PLAN.md` also records D-06 (framework: the paper used Keras 2.4.3 / TensorFlow 2.3.1, Sec. 3.2.3, while this repo uses the pinned versions in `requirements.txt`) and D-07 (seeds/repeats: the paper likely reports a single run, while this study reports seed means). They are study-level differences, not architecture or hyperparameter changes, and are outside the D-01--D-05 set used in the table above.
+`docs/DEVIATIONS.md` also records D-06 (framework: the paper used Keras 2.4.3 / TensorFlow 2.3.1, Sec. 3.2.3, while this repo uses the pinned versions in `requirements.txt`) and D-07 (seeds/repeats: the paper likely reports a single run, while this study reports seed means). They are study-level differences, not architecture or hyperparameter changes, and are outside the D-01--D-05 set used in the table above.

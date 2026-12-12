@@ -4,7 +4,7 @@ Every deliberate difference between this project and Song & Choi (2023) or the p
 the effect on the results. Facts are cited to the files that prove them; where a fact is not in those files it is
 marked **not verified** rather than guessed.
 
-Sources: `docs/PLAN.md` (Section 6, D-01..D-11), `docs/REPORT_MODEL.md` (paper vs ours), `docs/dataset_report.md`,
+Sources: `docs/REPORT_MODEL.md` (paper vs ours), `docs/dataset_report.md`,
 `docs/RESULTS.md`, `docs/REPRODUCTION.md`, `docs/BONUS.md`, `README.md`, `docs/tables/split_counts.md`,
 `docs/tables/validation_grid.md`.
 
@@ -32,7 +32,7 @@ not settled. The protocol window is m = 21 for both the CNN-LSTM and the LSTM ba
 | D-10 | Data volume | Paper size is unknown. | 3,001 raw rows; at m = 21 the split has 2,146 train, 238 validation and 596 test windows (`docs/tables/split_counts.md`). | The real train-window count, not an estimate; 2,146 samples for ~84k parameters gives overfitting risk, so early stopping (patience 10) is used. | Validation RMSE is much lower than test RMSE; seed spread is large; the baseline is unstable and some seeds stop at epoch 1. | Applied |
 | D-11 | Layer order | Paper: Input → Conv1D → LSTM → BatchNorm → Dropout → Dense (Table 1; Sec. 3.1.1). | The same order in `src/models/cnn_lstm.py`. | The paper's order was confirmed from Table 1/Sec. 3.1.1. | No difference from the paper; 83,681 parameters at m = 5, F = 6 (`docs/REPORT_MODEL.md`). | Applied |
 | D-12 | Baseline comparison | The proposal/plan asks for an apples-to-apples baseline row (PLAN Sec. 4.3). | The single-layer LSTM baseline uses the same m = 21 windows, split, loss and optimizer as the CNN-LSTM. | A like-for-like comparison; otherwise the window choice would confound the model comparison. | Baseline and persistence rows are on the same 596 m = 21 test windows as the CNN-LSTM, so their difference is not a window effect. | Applied |
-| D-13 | Early stopping | An earlier implementation computed early-stopping validation loss against the unscaled price target. | Commit `01fd4a6` changed early stopping to validate on the scaled target. | Align the validation criterion with what the model is trained to predict. | All current results are from runs after the fix; earlier numbers are superseded and archived in `results_superseded_buggy/`; the corrected m = 5 test rows are dropped. | Applied |
+| D-13 | Early stopping | An earlier implementation computed early-stopping validation loss against the unscaled price target. | Commit `01fd4a6` changed early stopping to validate on the scaled target. | Align the validation criterion with what the model is trained to predict. | All current results are from runs after the fix. The superseded results are no longer in the repository; they were included in commit f9c5b84 and are not part of the corrected results. The corrected m = 5 test rows are dropped. | Applied |
 | D-16 | Hardware | The paper's hardware is not stated in the documents read here. | Runs use CPU TensorFlow (`tensorflow-cpu==2.22.0`), no GPU. | The environment is CPU-only. | Protocol m = 21 CNN-LSTM test runs take 26.2-30.8 s each (`README.md`). Any numerical difference between CPU and GPU is **not verified**. | Applied |
 
 ## Evaluation, bonus and reproduction

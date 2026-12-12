@@ -8,7 +8,7 @@ evaluates or prints metrics and never writes a file.
 
 Only ``train``-scoped scalers are accepted. ``run_info.json`` files written
 before the ``scaler_scope`` field existed are treated as train-only, which is
-what the saved runs documented in ``docs/NEXT_PLAN.md`` are.
+what those saved runs used.
 
 The test windows are rebuilt through
 :func:`src.run_experiment._build_clean_windows` (read-only reuse) so the split,

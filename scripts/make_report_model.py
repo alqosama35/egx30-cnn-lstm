@@ -148,7 +148,7 @@ def build_hyperparameter_rows(cfg: Config | None = None) -> list[dict[str, Any]]
     """Build the paper-versus-ours table rows.
 
     The "ours" values are read from ``cfg`` or from the model/training code.
-    Reasons only cite deviations already recorded in ``docs/PLAN.md``,
+    Reasons only cite deviations already recorded in ``docs/DEVIATIONS.md``,
     ``docs/dataset_report.md`` and ``docs/RESULTS.md``.
     """
     if cfg is None:
@@ -215,10 +215,11 @@ def build_hyperparameter_rows(cfg: Config | None = None) -> list[dict[str, Any]]
             "Look-back window m",
             "{5, 21, 42} days",
             "Sec. 3.2.2",
-            f"{cfg.window_candidates} (m=5 selected on validation)",
+            f"{cfg.window_candidates} (m=21 selected on validation)",
             "config.window_candidates; docs/RESULTS.md",
             "Yes",
-            "Same candidate set; m=5 was selected on validation only "
+            "Same candidate set; m=21 was selected on validation only and is "
+            "the protocol window, while m=5 is the pre-registered bonus window "
             "(docs/RESULTS.md).",
         ),
         row(
@@ -564,7 +565,7 @@ def render_report(
         "",
         "`Same? = Yes` means the value or choice matches the paper; `No` marks "
         "a difference and the last column gives the reason. Deviation IDs refer "
-        "to the log in `docs/PLAN.md`; supporting measurements are in "
+        "to the log in `docs/DEVIATIONS.md`; supporting measurements are in "
         "`docs/dataset_report.md` and `docs/RESULTS.md`.",
         "",
         hyper_table,
@@ -586,7 +587,7 @@ def render_report(
         "and test. `docs/RESULTS.md` measures the paper's whole-series MinMax "
         "as a separate ablation.",
         "",
-        "`docs/PLAN.md` also records D-06 (framework: the paper used Keras "
+        "`docs/DEVIATIONS.md` also records D-06 (framework: the paper used Keras "
         "2.4.3 / TensorFlow 2.3.1, Sec. 3.2.3, while this repo uses the pinned "
         "versions in `requirements.txt`) and D-07 (seeds/repeats: the paper "
         "likely reports a single run, while this study reports seed means). "

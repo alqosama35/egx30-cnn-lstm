@@ -2,13 +2,13 @@
 
 Scope: requirements R27 (Report 1-7) and R28, R31, R32, R34, R35, R37, R39 and R52 by reference. Every number below is copied from the file named in the parenthesis after it; no number is from memory.
 
-> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded and are kept in git history (`results_superseded_buggy/` was archived, see git log). (README.md)
+> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded. The superseded results are no longer in the repository; they were included in commit f9c5b84 and are not part of the corrected results. (README.md)
 
 ## 1. Report 1 - The paper
 
 **Citation.** H. Song and H. Choi, "Forecasting Stock Market Indices Using the Recurrent Neural Network Based Hybrid Models: CNN-LSTM, GRU-CNN, and Ensemble Models," *Applied Sciences*, 13(7), 4644, 2023, DOI 10.3390/app13074644 (README.md).
 
-**Task.** The paper predicts the next trading day's value from the past *m* days, with *m* in {5, 21, 42} (docs/PLAN.md). The target is the next-day close; close is not an input (docs/REPORT_MODEL.md).
+**Task.** The paper predicts the next trading day's value from the past *m* days, with *m* in {5, 21, 42} (docs/DEVIATIONS.md, D-08). The target is the next-day close; close is not an input (docs/REPORT_MODEL.md).
 
 **Dataset.** The paper evaluates its own market data for DAX, DOW and S&P 500, over nine dataset-period cells: DAX 2014-19, DOW 2000-19, S&P 500 2000-19, DAX 2017-19, DOW 2017-19, S&P 500 2017-19, DAX 2019-21, DOW 2019-21 and S&P 500 2019-21 (docs/REPRODUCTION.md). The comparison covers 27 cells (9 datasets x 3 windows) and 81 runs (3 seeds per cell) (docs/tables/paper_repro.md).
 

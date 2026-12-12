@@ -6,7 +6,7 @@ We re-implement the CNN-LSTM from Song and Choi (2023), apply it to the EGX 30
 index, and compare it with the paper, a single-layer LSTM baseline, and the
 persistence baseline (tomorrow's close = today's close).
 
-> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded and are kept in git history (`results_superseded_buggy/` was archived, see git log).
+> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded. The superseded results are no longer in the repository; they were included in commit f9c5b84 and are not part of the corrected results.
 
 ## Summary and paper
 

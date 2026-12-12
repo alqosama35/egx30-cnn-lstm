@@ -38,7 +38,7 @@ _DEFAULT_RESULTS = _REPO_ROOT / "results"
 _DEFAULT_CSV = _REPO_ROOT / "data" / "raw" / "EGX_30_Historical_Data.csv"
 _DEFAULT_RUN = "results/cnn_lstm_m21_s0"
 
-#: Exact wording required by docs/NEXT_PLAN.md (WP-E, risk R10).
+#: Exact wording required by the README demo section (WP-E, risk R10).
 BANNER = (
     "Research demo, not trading advice; this model scores worse than "
     "persistence on the EGX test period"

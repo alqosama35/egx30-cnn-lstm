@@ -1,6 +1,6 @@
 # Results (EGX 30, one-step-ahead close, protocol window m = 21)
 
-> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded and are kept in git history (`results_superseded_buggy/` was archived, see git log).
+> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded. The superseded results are no longer in the repository; they were included in commit f9c5b84 and are not part of the corrected results.
 
 ## Protocol window
 
@@ -8,7 +8,7 @@ The protocol window is **m = 21** for the CNN-LSTM and the LSTM baseline. It is 
 
 The bonus change-target variant uses **m = 5**, pre-registered and unchanged. That is a separate experiment, not the protocol window.
 
-The earlier m = 5 test results were superseded and are not part of the corrected results. In particular, the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only; they have no `test_final.json`, and the m = 5 original test runs in `results_superseded_buggy/` are deliberately not used.
+The earlier m = 5 test results were superseded and are not part of the corrected results. In particular, the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only; they have no `test_final.json`, and the m = 5 original test runs are no longer in the repository, so they are not used.
 
 ## Validation grid (price scale)
 
@@ -37,7 +37,7 @@ Mean ± sample standard deviation (`ddof = 1`) over seeds, in EGX 30 points. The
 
 **The CNN-LSTM does not beat persistence on the m = 21 test windows** (RMSE 1,403.8 versus 492.6; MAE 1,078.1 versus 344.7). The baseline is far worse and unstable (RMSE 14,264.5 ± 13,256.1).
 
-The original m = 5 seeds 0-2 test comparison is **not available** in the corrected results: the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only. The superseded m = 5 test runs in `results_superseded_buggy/` are deliberately not used, so that row is dropped.
+The original m = 5 seeds 0-2 test comparison is **not available** in the corrected results: the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only. The superseded m = 5 test runs are no longer in the repository, so that row is dropped.
 
 ## Baseline instability
 

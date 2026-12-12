@@ -14,7 +14,7 @@ from src.run_experiment import build_parser
 REPO_ROOT = Path(__file__).resolve().parents[1]
 README_PATH = REPO_ROOT / "README.md"
 
-#: Every section required by docs/NEXT_PLAN.md (WP-A2).
+#: Every required README section (WP-A2).
 REQUIRED_HEADINGS = (
     "## Summary and paper",
     "## Setup",

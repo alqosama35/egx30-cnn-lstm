@@ -21,8 +21,8 @@ CNN-LSTM over seeds 0-4.  Rows come from
 The original seeds 0-2 comparison at ``m = 5`` is kept only when
 ``results/cnn_lstm_m5_s*/test_final.json`` exists.  The corrected run kept the
 ``m = 5`` folders for validation only, so in the current tree that comparison
-is not available: the superseded ``m = 5`` test runs live in
-``results_superseded_buggy/`` and are deliberately never read.
+is not available: the superseded ``m = 5`` test runs are no longer in the
+repository and are deliberately never read.
 
 The script never trains, never evaluates the test set and never writes into
 ``results/``.
@@ -280,8 +280,7 @@ def _legacy_note(protocol_m: int, legacy_m5_available: bool) -> str:
         "The original seeds 0-2 comparison at m = 5 is **not available**: the "
         "corrected `results/cnn_lstm_m5_s*` folders contain validation "
         "artifacts only (no `test_final.json`). The superseded m = 5 test runs "
-        "in `results_superseded_buggy/` are deliberately not used, so that row "
-        "is dropped."
+        "are no longer in the repository, so that row is dropped."
     )
 
 
