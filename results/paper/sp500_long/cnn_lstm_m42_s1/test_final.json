@@ -1,0 +1,22 @@
+{
+  "model": "cnn_lstm",
+  "m": 42,
+  "seed": 1,
+  "scaler_scope": "all",
+  "metrics": {
+    "price": {
+      "MAE": 909.443258890213,
+      "MSE": 827899.0256357965,
+      "RMSE": 909.8895678244676
+    },
+    "scaled": {
+      "MAE": 0.35476762495278436,
+      "MSE": 0.12598362958713125,
+      "RMSE": 0.3549417270301299
+    }
+  },
+  "timestamp_utc": "2026-12-12T10:59:31.457524+00:00",
+  "run_info": "results/paper/sp500_long/cnn_lstm_m42_s1/run_info.json",
+  "best_epoch": 9,
+  "epochs_run": 19
+}
