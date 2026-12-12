@@ -1,0 +1,113 @@
+{
+  "finance_datareader_version": "0.9.208",
+  "datasets": {
+    "dax_long": {
+      "symbol": "GDAXI",
+      "start": "2014-10-24",
+      "end": "2019-12-31",
+      "rows_written": 1307,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 9,
+      "first_date": "2014-10-24",
+      "last_date": "2019-12-30",
+      "sha256": "9490e287e54b6c9d92fea1d58833ac448e48151146462d31d1ced4ebef290efc",
+      "finance_datareader_version": "0.9.208"
+    },
+    "dow_long": {
+      "symbol": "DJI",
+      "start": "2000-01-01",
+      "end": "2019-12-31",
+      "rows_written": 5031,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2000-01-03",
+      "last_date": "2019-12-31",
+      "sha256": "1eb84883d313dc1225aed0cac72d18f826a2ed79bb7909b1cd38ccb5fdbdacbb",
+      "finance_datareader_version": "0.9.208"
+    },
+    "sp500_long": {
+      "symbol": "S&P500",
+      "start": "2000-01-01",
+      "end": "2019-12-31",
+      "rows_written": 5031,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2000-01-03",
+      "last_date": "2019-12-31",
+      "sha256": "aa88fae3363882ea078d94b95d10e3cd77ec423f9c1fc023a59e912e07915610",
+      "finance_datareader_version": "0.9.208"
+    },
+    "dax_s1": {
+      "symbol": "GDAXI",
+      "start": "2017-01-01",
+      "end": "2019-12-31",
+      "rows_written": 754,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 9,
+      "first_date": "2017-01-02",
+      "last_date": "2019-12-30",
+      "sha256": "ad71f5f9dbabeea05bd8d4794eab9b52f9fa5037a738e5004e9aa3020e0522cf",
+      "finance_datareader_version": "0.9.208"
+    },
+    "dow_s1": {
+      "symbol": "DJI",
+      "start": "2017-01-01",
+      "end": "2019-12-31",
+      "rows_written": 754,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2017-01-03",
+      "last_date": "2019-12-31",
+      "sha256": "d537f8c9ace908afc75a6f4c8d4e24eaf4326ea664e5849a266e1e82c8395ba4",
+      "finance_datareader_version": "0.9.208"
+    },
+    "sp500_s1": {
+      "symbol": "S&P500",
+      "start": "2017-01-01",
+      "end": "2019-12-31",
+      "rows_written": 754,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2017-01-03",
+      "last_date": "2019-12-31",
+      "sha256": "ea8eb8c3240fdee2b99b6fa99b8a93f331e9629ef92e587a7f0b3256667469bf",
+      "finance_datareader_version": "0.9.208"
+    },
+    "dax_s2": {
+      "symbol": "GDAXI",
+      "start": "2019-01-01",
+      "end": "2021-12-31",
+      "rows_written": 760,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2019-01-02",
+      "last_date": "2021-12-30",
+      "sha256": "a211a94a35cf9519accf86a34b6c74ace833c6254c2ae757a11a83406ddc5595",
+      "finance_datareader_version": "0.9.208"
+    },
+    "dow_s2": {
+      "symbol": "DJI",
+      "start": "2019-01-01",
+      "end": "2021-12-31",
+      "rows_written": 757,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2019-01-02",
+      "last_date": "2021-12-31",
+      "sha256": "d0fa0580f07a1a1361aad837ceaa3713cccaf7cadf28871073cb6504d5c6f60f",
+      "finance_datareader_version": "0.9.208"
+    },
+    "sp500_s2": {
+      "symbol": "S&P500",
+      "start": "2019-01-01",
+      "end": "2021-12-31",
+      "rows_written": 757,
+      "leading_rows_dropped": 0,
+      "zero_or_missing_volume_rows": 0,
+      "first_date": "2019-01-02",
+      "last_date": "2021-12-31",
+      "sha256": "c031996d1d3132ba34761e97f74ea3a50967b6e82eec9f61aa31942dbbd48f4b",
+      "finance_datareader_version": "0.9.208"
+    }
+  }
+}
