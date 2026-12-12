@@ -66,4 +66,4 @@ runs 81
   training details that the paper does not state (the authors' code would show these, and reading it is permitted if disclosed),
   our early-stopping and validation split, and the training variance itself.
 
-This document supersedes the 18-cell comparison in `docs/RESULTS.md`, which covered only 5 and 21 days.
+This document replaces the earlier 18-cell table (5 and 21 days only) that used to be in `docs/RESULTS.md`, which has been removed.
