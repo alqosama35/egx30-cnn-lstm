@@ -411,6 +411,16 @@ def _prepare_train_val_data(
     }
 
 
+def _training_validation_target(data: dict[str, Any]) -> np.ndarray:
+    """Return the validation target used for early stopping and checkpoints.
+
+    The model is trained on the scaled ``y_train``, so validation loss must be
+    computed against the equally scaled ``y_val_scaled``. ``y_val`` stays on
+    the raw price scale and is used only for the price-scale metrics.
+    """
+    return data["y_val_scaled"]
+
+
 def _prepare_test_data(
     csv_path: Path,
     cfg: Config,
@@ -732,7 +742,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         data["x_train"],
         data["y_train"],
         data["x_val"],
-        data["y_val"],
+        _training_validation_target(data),
         cfg,
         seed,
         checkpoint_path=run_dir / "weights.keras",
