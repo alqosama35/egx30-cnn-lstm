@@ -24,7 +24,7 @@ Source: `results/bonus/summary_val.csv`, `results/bonus/cnn_lstm_delta_m5_s*/val
 Adopt the variant only if its mean validation RMSE is at least 5% lower than the original's AND it is lower on at
 least 2 of 3 seeds. Mechanically, both conditions hold (278.5 vs 815.6; 3 of 3 seeds).
 
-## Interpretation (important)
+## Interpretation (validation)
 The rule passes, but the result is not evidence that the variant learned anything:
 - Every variant run reached its best validation loss at **epoch 1** and early stopping restored those weights. The
   network effectively never trained beyond an initial state that outputs near-zero change.
@@ -33,12 +33,30 @@ The rule passes, but the result is not evidence that the variant learned anythin
 - The original model's lower error is, in turn, large relative to persistence. The variant's apparent improvement
   over the original reflects that the original fails to predict well, not that the variant predicts well.
 
+## Test pass (disclosed second use of the EGX test set)
+The mechanical rule passed, so the variant was evaluated once on the test set, for seeds 0, 1 and 2, with
+`--confirm-final` (one `test_final.json` per seed under `results/bonus/`). This is a second use of the EGX
+test period: the original model had already been evaluated on it (RESULTS.md). Nothing was changed after seeing
+these numbers. The original arm reuses its existing seed 0–2 test results (`results/cnn_lstm_m5_s{0,1,2}/test_final.json`).
+
+| Model (price scale, EGX 30 test, 599 windows) | MAE | RMSE | Per-seed RMSE | Best epoch (per seed) |
+|---|---|---|---|---|
+| Persistence (tomorrow = today) | 343.9 | 491.5 | n/a | n/a |
+| Original CNN-LSTM, level target (seeds 0–2) | 4,675.4 ± 199.0 | 5,470.4 ± 241.5 | 5,310.6, 5,748.2, 5,352.4 | 23, 28, 20 |
+| Variant, change target (seeds 0–2) | 379.3 ± 2.4 | 520.2 ± 2.6 | 520.4, 517.4, 522.6 | 1, 1, 1 |
+
+Mean ± sample standard deviation over three seeds. The variant's MAE and RMSE are both higher than persistence's
+(by about 10% and 6%), so the variant does not beat the naive forecast on the test period either. It is still a
+large improvement over the original level model, but that is a comparison against a model that fails badly, not
+evidence of skill.
+
 ## Decision
-- The mechanical rule is satisfied, but the variant is a degenerate persistence predictor. It is **not adopted as an
-  improvement**. Recommended status: "tried; collapses to persistence; not adopted".
-- **No test pass has been run for the variant.** Running one would spend a further use of the EGX test set on a
-  model with no validated skill over persistence. Any test pass requires the human to decide, and would be disclosed
-  as a second test evaluation.
+- The validation rule was passed mechanically, but the validation result already showed the variant
+  collapsed to persistence (epoch 1 for every seed, validation RMSE within 5% of validation persistence).
+  The test pass confirms it: the variant is slightly worse than persistence on the test period.
+- **Not adopted as an improvement.** Status: "tried; collapses to persistence; does not beat persistence on
+  validation or test; not adopted".
+- The bonus does not change the headline result: the EGX 30 CNN-LSTM does not beat persistence.
 
 ## Open items
 - Paper-dataset check: not done. It would rerun the variant on DAX, DOW and S&P 500 (validation only, using the paper-dataset splits). Not recommended, because the variant collapsed to persistence on EGX validation.
