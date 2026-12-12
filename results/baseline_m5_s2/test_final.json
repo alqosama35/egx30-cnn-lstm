@@ -1,0 +1,21 @@
+{
+  "model": "baseline",
+  "m": 5,
+  "seed": 2,
+  "metrics": {
+    "price": {
+      "MAE": 5905.807287560575,
+      "MSE": 50581371.314732134,
+      "RMSE": 7112.058163058858
+    },
+    "scaled": {
+      "MAE": 0.466864450547637,
+      "MSE": 0.31609211917968477,
+      "RMSE": 0.5622207032649054
+    }
+  },
+  "timestamp_utc": "2026-12-12T10:10:58.953528+00:00",
+  "run_info": "results/baseline_m5_s2/run_info.json",
+  "best_epoch": 26,
+  "epochs_run": 36
+}
