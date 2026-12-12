@@ -1,0 +1,22 @@
+{
+  "model": "baseline",
+  "m": 21,
+  "seed": 4,
+  "scaler_scope": "train",
+  "metrics": {
+    "price": {
+      "MAE": 3923.2276089427737,
+      "MSE": 21829430.704052005,
+      "RMSE": 4672.197631099524
+    },
+    "scaled": {
+      "MAE": 0.3101380408873697,
+      "MSE": 0.13641605263715298,
+      "RMSE": 0.36934543808899684
+    }
+  },
+  "timestamp_utc": "2026-12-12T20:29:01.463494+00:00",
+  "run_info": "results/baseline_m21_s4/run_info.json",
+  "best_epoch": 50,
+  "epochs_run": 50
+}

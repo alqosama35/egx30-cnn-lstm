@@ -1,0 +1,22 @@
+{
+  "model": "cnn_lstm_delta",
+  "m": 5,
+  "seed": 1,
+  "scaler_scope": "train",
+  "metrics": {
+    "price": {
+      "MAE": 376.74024149315517,
+      "MSE": 267730.9660478183,
+      "RMSE": 517.4272567693147
+    },
+    "scaled": {
+      "MAE": 0.029781978530582377,
+      "MSE": 0.0016730991317238332,
+      "RMSE": 0.040903534464931425
+    }
+  },
+  "timestamp_utc": "2026-12-12T20:29:23.001046+00:00",
+  "run_info": "results/bonus/cnn_lstm_delta_m5_s1/run_info.json",
+  "best_epoch": 1,
+  "epochs_run": 11
+}

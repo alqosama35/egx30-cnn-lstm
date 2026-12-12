@@ -6,6 +6,8 @@ We re-implement the CNN-LSTM from Song and Choi (2023), apply it to the EGX 30
 index, and compare it with the paper, a single-layer LSTM baseline, and the
 persistence baseline (tomorrow's close = today's close).
 
+> **Correction (2026-12-12):** an earlier version of the validation step scored early stopping against the unscaled price target. It was fixed in commit `01fd4a6`. All results below are from runs after the fix. Earlier numbers are superseded and are kept in git history (`results_superseded_buggy/` was archived, see git log).
+
 ## Summary and paper
 
 - **Paper:** H. Song and H. Choi, "Forecasting Stock Market Indices Using the Recurrent Neural
@@ -13,38 +15,44 @@ persistence baseline (tomorrow's close = today's close).
   13(7), 4644, 2023. DOI: 10.3390/app13074644
 - **New dataset:** EGX 30 daily data, 2014 to 2026 (`data/raw/EGX_30_Historical_Data.csv`)
 - **Task:** predict the next trading day's close from the past *m* days (m in {5, 21, 42};
-  m = 5 was selected on validation only)
+  m = 21 was selected on validation only; m = 5 is the pre-registered bonus window)
 - **Metrics:** MAE and RMSE (course requirement), plus MSE (the paper's metric)
 
-**Headline result on the EGX 30 test set** (599 windows, 13 Nov 2023 - 4 May 2026;
+**Headline result on the EGX 30 test set** (m = 21 protocol windows; 596 windows, 16 Nov 2023 - 4 May 2026;
 mean ± sample std over seeds 0-4; price scale, EGX 30 points):
 
 | Model | MAE | MSE | RMSE |
 |---|---|---|---|
-| Persistence (tomorrow = today) | 343.9 | 241,613 | 491.5 |
-| CNN-LSTM (ours) | 4,802.9 ± 437.8 | 31,945,287 ± 5,002,428 | 5,639.0 ± 428.8 |
-| LSTM baseline (ours) | 10,107.3 ± 9,918.8 | 202,852,312 ± 348,389,854 | 11,232.3 ± 9,790.8 |
+| Persistence (tomorrow = today), m = 21 | 344.7 | 242,622.1 | 492.6 |
+| CNN-LSTM original, level target, m = 21 (seeds 0-4) | 1,078.1 ± 513.3 | 2,305,915.8 ± 1,999,463.5 | 1,403.8 ± 647.3 |
+| LSTM baseline, m = 21 (seeds 0-4) | 13,442.0 ± 13,193.1 | 344,056,208.2 ± 442,230,903.3 | 14,264.5 ± 13,256.1 |
+| CNN-LSTM bonus variant, change target, m = 5 (seeds 0-2) | 379.3 ± 2.4 | 270,561.7 ± 2,692.7 | 520.2 ± 2.6 |
 
-**The EGX 30 CNN-LSTM does not beat the persistence baseline on the test set**
-(RMSE 5,639.0 versus 491.5; MAE 4,802.9 versus 343.9). Neither does the LSTM
-baseline. The test period lies far above the training price range, and the
-train-only scaled inputs fall outside [0, 1], so the models extrapolate poorly.
-The full analysis is in `docs/RESULTS.md`.
+Persistence depends on the window, so compare it only with arms evaluated on the same windows. The m = 21
+persistence row above is not the reference for the m = 5 bonus row; that comparison is in `docs/BONUS.md`.
+
+**The EGX 30 CNN-LSTM does not beat the persistence baseline on the m = 21 test windows**
+(RMSE 1,403.8 versus 492.6; MAE 1,078.1 versus 344.7). The LSTM baseline is far worse and
+unstable (RMSE 14,264.5 ± 13,256.1); some baseline seeds stop at epoch 1 with
+validation RMSE about 12,000-12,400. The test period lies far above the training
+price range, and the train-only scaled inputs fall outside [0, 1], so the models
+extrapolate poorly. The full analysis is in `docs/RESULTS.md`.
 
 **Paper reproduction.** On the paper's own datasets (DAX, DOW, S&P 500; 9 datasets
 × 3 windows × 3 seeds = 81 runs) our reproduction does **not** reproduce the
-paper's values: ours is lower in **13 of 27 MSE cells and 14 of 27 MAE cells**;
-the median MSE ratio (ours/paper) is 1.15 and the median MAE ratio is 0.92. The
-full 27-cell table is in `docs/REPRODUCTION.md`.
+paper's values: ours is lower in **17 of 27 MSE cells and 20 of 27 MAE cells**;
+the median MSE ratio (ours/paper) is 0.80 and the median MAE ratio is 0.79
+(geometric means 0.97 and 0.85). The full 27-cell table is in
+`docs/REPRODUCTION.md`.
 
-**Bonus variant.** The next-day-change variant collapsed to persistence during
-validation: its best validation loss was at epoch 1 for all three seeds, and its
-mean validation RMSE was 278.5 versus 266.4 for validation persistence (the
-original level model was 815.6 on the same seeds 0-2). The pre-registered
-mechanical rule was satisfied, but the variant has no validated skill over
-persistence. A single disclosed test pass (seeds 0-2) confirmed this: the variant's
-test RMSE is 520.2 versus 491.5 for persistence, so it **does not beat persistence
-and was not adopted**. See `docs/BONUS.md`.
+**Bonus variant.** The next-day-change variant (m = 5, pre-registered) reached its
+best validation loss at epoch 1 for all three seeds, and its mean validation RMSE
+was 278.5 versus 266.4 for validation persistence. The pre-registered mechanical
+rule was satisfied, but the variant has no validated skill over persistence. A
+single disclosed test pass (seeds 0-2) gave a test RMSE of 520.2 versus 491.5 for
+m = 5 persistence, so it **does not beat persistence and was not adopted**. The
+corrected original m = 5 test runs are not part of the corrected results. See
+`docs/BONUS.md`.
 
 ## Setup
 
@@ -100,14 +108,14 @@ for every option.
 branch is dropped before scaling and evaluation):
 
 ```bash
-.venv/bin/python -m src.run_experiment --model cnn_lstm --m 5 --seed 0 --stage val
+.venv/bin/python -m src.run_experiment --model cnn_lstm --m 21 --seed 0 --stage val
 ```
 
 **Test stage** (one evaluation per model, window and seed; requires
 `--confirm-final`):
 
 ```bash
-.venv/bin/python -m src.run_experiment --model cnn_lstm --m 5 --seed 0 --stage test --confirm-final
+.venv/bin/python -m src.run_experiment --model cnn_lstm --m 21 --seed 0 --stage test --confirm-final
 ```
 
 The single-test-evaluation rule is enforced by exit codes:
@@ -135,7 +143,7 @@ Other options:
 **Smoke test** (2 epochs, temporary output directory, never `results/`):
 
 ```bash
-.venv/bin/python -m src.run_experiment --model cnn_lstm --m 5 --seed 0 --stage val --epochs 2 --out-dir /tmp/claude-1000/readme_smoke
+.venv/bin/python -m src.run_experiment --model cnn_lstm --m 21 --seed 0 --stage val --epochs 2 --out-dir /tmp/claude-1000/readme_smoke
 ```
 
 ## Reproducing the tables
@@ -146,9 +154,10 @@ Other options:
   `results/<model>_m<m>_s<seed>/test_final.json`.
 - **Persistence reference:** the first test run in an output directory writes
   `results/persistence_test.json`.
-- **Protocol runs:** seeds 0-4 for `cnn_lstm` and `baseline`, m = 5, validation
+- **Protocol runs:** seeds 0-4 for `cnn_lstm` and `baseline`, m = 21, validation
   and test, using the commands above (five validation runs and five test runs per
-  model).
+  model). The corrected m = 5 and m = 42 folders for the original model are
+  validation-only.
 - **Paper reproduction:** fetch the data, then run each of the nine datasets with
   the paper's whole-series scaling. One cell looks like this:
 
@@ -161,11 +170,10 @@ Other options:
 - **Bonus validation:** the three delta runs are in `results/bonus/`; the
   validation table and decision are in `docs/BONUS.md`.
 
-**Runtime.** Saved `run_info.json` files report the protocol m=5 CNN-LSTM runs at
-15.6-23.2 s each on this CPU (the m=5 baseline at 7.4-16.0 s). All saved m=5
-runs, including the paper reproduction and the bonus validation, took
-6.1-23.2 s each. The slower windows took 8.5-39.6 s for m = 21 and 10.7-69.7 s
-for m = 42. A budget of about 10-25 s per m = 5 run is realistic on CPU.
+**Runtime.** Saved `run_info.json` files report the protocol m=21 CNN-LSTM test
+runs at 26.2-30.8 s each on this CPU (the m=21 baseline at 11.7-40.1 s). The
+m=5 validation runs took 15.3-22.9 s (CNN-LSTM) and 7.5-16.3 s (baseline). A
+budget of about 25-40 s per m=21 run is realistic on CPU.
 
 The written analyses are in `docs/RESULTS.md` (EGX numbers and scaling
 ablations), `docs/REPRODUCTION.md` (27-cell paper comparison), `docs/BONUS.md`
@@ -185,7 +193,8 @@ run above, and `pytest -q tests/`.
 
 The Gradio app loads a saved run (`results/cnn_lstm_m5_s0` by default), takes the
 last five days of Open, High, Low, Medium, Vol. and Change %, and shows the
-predicted next close, the persistence value, and a plot. It never trains, never
+predicted next close, the persistence value, and a plot. The default saved run is
+m = 5; the protocol result in this README is m = 21. The app never trains, never
 writes a file, and makes no external call once the packages are installed. It
 shows the banner "Research demo, not trading advice; this model scores worse than
 persistence on the EGX test period." This command was **not run here**.
@@ -210,7 +219,7 @@ results/paper/                paper-reproduction runs
 
 `weights.keras` is ignored by `*.keras` in `.gitignore`, so a fresh clone has no
 saved weights. Regenerate a run with the validation or test command above (about
-10-25 s for m = 5) before using the demo or the plotting script
+25-40 s for m = 21) before using the demo or the plotting script
 `scripts/plot_test_predictions.py`.
 
 ## Academic integrity
@@ -224,8 +233,9 @@ repository before submission.
 
 - Full pipeline: loading and cleaning, features, windows, chronological split,
   train-only scaling, CNN-LSTM and baseline LSTM, training with early stopping.
-- Protocol runs on EGX 30: m = 5 selected on validation, five seeds, one test
-  evaluation per seed; m = 21 and m = 42 also run.
+- Protocol runs on EGX 30: m = 21 selected on validation, five seeds, one test
+  evaluation per seed. The corrected m = 5 and m = 42 originals are
+  validation-only.
 - Paper reproduction on the paper's own indices: 81 runs and the 27-cell
   comparison.
 - EGX scaling ablation under the paper's whole-series scaling.
@@ -235,13 +245,14 @@ repository before submission.
 
 **Not done / not achieved**
 
-- **The CNN-LSTM does not beat persistence on the EGX 30 test set.** Neither does
-  the LSTM baseline.
-- **We do not reproduce the paper's values** on the paper's own datasets (13 of
-  27 MSE cells and 14 of 27 MAE cells are lower; the rest are higher).
-- The bonus next-day-change variant collapsed to persistence and was **not
+- **The CNN-LSTM does not beat persistence on the EGX 30 m = 21 test windows.**
+  The LSTM baseline is far worse and unstable.
+- **We do not reproduce the paper's values** on the paper's own datasets (17 of
+  27 MSE cells and 20 of 27 MAE cells are lower; the rest are higher).
+- The bonus next-day-change variant (m = 5) did not beat persistence and was **not
   adopted**. It was evaluated once on the test set (a disclosed second use of
-  that period) and is also worse than persistence there.
+  that period) and is also worse than m = 5 persistence there. The corrected
+  original m = 5 test runs are not part of the corrected results.
 - The optional paper-dataset check for the bonus was not done.
 - The EGX CSV's reuse terms are **not yet confirmed** (the source repository
   has no licence).

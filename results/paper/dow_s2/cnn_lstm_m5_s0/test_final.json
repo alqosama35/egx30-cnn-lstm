@@ -1,0 +1,22 @@
+{
+  "model": "cnn_lstm",
+  "m": 5,
+  "seed": 0,
+  "scaler_scope": "all",
+  "metrics": {
+    "price": {
+      "MAE": 1170.1254877138017,
+      "MSE": 1475001.7781961635,
+      "RMSE": 1214.4965122206665
+    },
+    "scaled": {
+      "MAE": 0.06538219267875094,
+      "MSE": 0.004605180187987768,
+      "RMSE": 0.06786147793842813
+    }
+  },
+  "timestamp_utc": "2026-12-12T20:58:48.009966+00:00",
+  "run_info": "results/paper/dow_s2/cnn_lstm_m5_s0/run_info.json",
+  "best_epoch": 31,
+  "epochs_run": 41
+}

@@ -1,0 +1,54 @@
+{
+  "model": "cnn_lstm",
+  "m": 21,
+  "seed": 1,
+  "stage": "test",
+  "scaler_scope": "all",
+  "git_commit": "8ce94537a98f4c284d108634b7c2f801942b36bf",
+  "python": "3.12.3",
+  "tensorflow": "2.22.0",
+  "numpy": "2.5.5",
+  "wall_time_seconds": 13.010131776100025,
+  "timestamp_utc": "2026-12-12T20:55:21.172410+00:00",
+  "config": {
+    "features": [
+      "Open",
+      "High",
+      "Low",
+      "Medium",
+      "Vol.",
+      "Change %"
+    ],
+    "target": "Price",
+    "window_candidates": [
+      5,
+      21,
+      42
+    ],
+    "train_frac": 0.8,
+    "val_frac_of_train": 0.1,
+    "batch_size": 32,
+    "max_epochs": 50,
+    "patience": 10,
+    "learning_rate": 0.0005,
+    "loss": "huber",
+    "conv_filters": 32,
+    "conv_kernel": 3,
+    "lstm_units": 128,
+    "dropout": 0.2,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "raw_csv": "data/raw/EGX_30_Historical_Data.csv",
+    "results_dir": "results",
+    "variant": "level",
+    "bonus_results_dir": "results/bonus"
+  },
+  "split_counts": {
+    "train": 527,
+    "val": 59,
+    "test": 147
+  }
+}
