@@ -50,7 +50,7 @@ Paper values read from the rendered Table 3 (page 12). Scaled-scale numbers (Min
 | DAX | 2019–2021 | 0.0868 | 0.2909 |
 | DOW | 2019–2021 | 0.0045 | 0.0650 |
 | S&P500 | 2019–2021 | 0.0032 | 0.0544 |
-| **Paper mean (9 cells)** | | **0.0344** | **0.1213** |
+| **Paper mean (9 cells)** | | **0.0344** | **0.1391** |
 
 | Our run (EGX 30, test, scaled scale) | MSE | MAE |
 |---|---|---|
@@ -155,3 +155,28 @@ Reading:
   reported only as an observation for the team to discuss, not as a result.
 - So the test-leakage explanation does not account for the gap in the way the earlier comparison suggested:
   removing it from the scaling did not improve the protocol window on the price scale.
+
+## EGX 30 with the paper's scaling vs the paper's results (scaled scale, same scaling method)
+
+Here the scaling method is the paper's, so the scaled-scale numbers are the fair comparison in form. The
+paper reports one CNN-LSTM value per index and period; the reference below is the mean and range over the
+paper's nine cells for each window. EGX 30 is one index, one period (2014–2026) and five seeds, so this is
+a rough reference, not a like-for-like test. The EGX test period was also used in the paper-style scaling,
+which the paper does too.
+
+| Window | Paper mean MSE (range) | EGX paper-scaling MSE | Paper mean MAE (range) | EGX paper-scaling MAE |
+|---|---|---|---|---|
+| 5 days | 0.0344 (0.0004–0.1333) | 0.0745 ± 0.1569 | 0.1391 (0.0162–0.3520) | 0.1508 ± 0.2330 |
+| 21 days | 0.0846 (0.0033–0.2035) | 0.0114 ± 0.0088 | 0.2426 (0.0473–0.4479) | 0.0819 ± 0.0445 |
+| 42 days | 0.0427 (0.0004–0.0833) | 0.0229 ± 0.0156 | 0.1783 (0.0152–0.2855) | 0.1234 ± 0.0533 |
+
+Reading:
+- 5 days: EGX MSE is about 2x the paper's average, and MAE is about the same (1.08x). Its seed spread is
+  very large (std about twice the mean MSE).
+- 21 days: EGX MSE and MAE are below the paper's average (about 0.13x and 0.34x).
+- 42 days: EGX MSE and MAE are below the paper's average (about 0.54x and 0.69x).
+- The paper's own cells spread widely (for example 5-day MSE from 0.0004 to 0.1333), so an average across
+  indices and periods does not tell us whether EGX 30 is "good" or "bad" for this model. Matching the paper
+  would require the same index and period, which the reproduction on DAX, DOW and S&P500 already tested.
+- Our own results are not stable across seeds at 5 days, and the 21- and 42-day averages rest on five seeds.
+  Differences of this size should not be read as the model being better or worse than the paper.
