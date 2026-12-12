@@ -41,6 +41,6 @@ The rule passes, but the result is not evidence that the variant learned anythin
   as a second test evaluation.
 
 ## Open items
-- Paper-dataset check: not done (optional; not recommended for this bonus).
+- Paper-dataset check: not done. It would rerun the variant on DAX, DOW and S&P 500 (validation only, using the paper-dataset splits). Not recommended, because the variant collapsed to persistence on EGX validation.
 - A non-degenerate variant (for example, a change target with a training fix such as a lower learning rate or a
   different early-stopping criterion) would be a new candidate and needs its own pre-registered rule before any run.

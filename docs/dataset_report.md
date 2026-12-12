@@ -2,7 +2,7 @@
 
 Source file: `data/raw/EGX_30_Historical_Data.csv` (copied unchanged from the team upload).
 SHA-256: `ebae40a59e2b12f8b77b28f3ace11bcafd2bee29a035857e42b62f18c852c57e`.
-Original source: Investing.com (per the proposal). Reuse terms: **to be confirmed by the team and recorded here.**
+Source: https://github.com/markraouf10/EGX30-Analysis/blob/main/data/EGX_30_Historical_Data.csv (verified byte-identical to the team copy, SHA-256 ebae40a5…2c57e). The original data is from Investing.com (per the proposal). The source repository has no licence file. Reuse terms: **not confirmed; to be recorded here once known.**
 
 ## Structure
 - Columns: Date, Price, Open, High, Low, Vol., Change %. A UTF-8 BOM precedes the first header.

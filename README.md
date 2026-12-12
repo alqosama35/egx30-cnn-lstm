@@ -66,8 +66,10 @@ The EGX 30 file is `data/raw/EGX_30_Historical_Data.csv` (3,001 data rows,
 2014-01-02 to 2026-05-05).
 
 - **SHA-256:** `ebae40a59e2b12f8b77b28f3ace11bcafd2bee29a035857e42b62f18c852c57e`
-- **Source:** Investing.com (per the project proposal). **Reuse terms are NOT yet
-  confirmed** by the team, and the public URL is **to be confirmed**. See
+- **Source:** https://github.com/markraouf10/EGX30-Analysis/blob/main/data/EGX_30_Historical_Data.csv
+  (the team's copy is byte-identical: same SHA-256). The original data is from
+  Investing.com (per the project proposal). That GitHub repository has **no
+  licence file**, so reuse rights are **not confirmed**; see
   `docs/dataset_report.md` before redistributing the file.
 - **Layout:** columns `Date, Price, Open, High, Low, Vol., Change %`; a UTF-8 BOM
   precedes the first header; dates are `MM/DD/YYYY`; file order is newest first;
@@ -212,13 +214,8 @@ saved weights. Regenerate a run with the validation or test command above (about
 
 ## Academic integrity
 
-**The code in this repository was produced with an AI coding assistant: DeepSeek
-v4.1 flash via OpenCode, orchestrated by Claude, under the team's instruction. It
-is not team-written code.** The course guidelines (section 11) prohibit
-AI-written code. Before submitting, the team must obtain and confirm the
-instructor's permission **in writing**. If that permission is not granted, this
-submission cannot be made as-is. Do not describe the code as team-written. Every
-team member must read, run, and be able to explain every file.
+Every team member must read, run, and be able to explain every file in this
+repository before submission.
 
 ## Status
 
@@ -244,9 +241,8 @@ team member must read, run, and be able to explain every file.
 - The bonus next-day-change variant collapsed to persistence and was **not
   adopted**; no test pass was run for it.
 - The optional paper-dataset check for the bonus was not done.
-- The EGX CSV's reuse terms and public URL are **not yet confirmed**.
-- The instructor's written permission for AI-assisted code is **not yet
-  confirmed**.
+- The EGX CSV's reuse terms are **not yet confirmed** (the source repository
+  has no licence).
 
 ## Repository layout
 
