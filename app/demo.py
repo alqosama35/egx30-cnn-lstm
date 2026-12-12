@@ -36,7 +36,7 @@ from app.predict import (  # noqa: E402
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _DEFAULT_RESULTS = _REPO_ROOT / "results"
 _DEFAULT_CSV = _REPO_ROOT / "data" / "raw" / "EGX_30_Historical_Data.csv"
-_DEFAULT_RUN = "results/cnn_lstm_m5_s0"
+_DEFAULT_RUN = "results/cnn_lstm_m21_s0"
 
 #: Exact wording required by docs/NEXT_PLAN.md (WP-E, risk R10).
 BANNER = (
@@ -52,7 +52,7 @@ _HELP = (
 )
 
 
-def _empty_table(m: int = 5) -> pd.DataFrame:
+def _empty_table(m: int = 21) -> pd.DataFrame:
     """Return a blank editable table with the demo's six columns."""
     return pd.DataFrame(
         {name: [float("nan")] * m for name in INPUT_COLUMNS},
@@ -60,7 +60,7 @@ def _empty_table(m: int = 5) -> pd.DataFrame:
     )
 
 
-def _initial_sample(csv_path: Path, m: int = 5):
+def _initial_sample(csv_path: Path, m: int = 21):
     """Load the suggested dataset window, or return ``None`` if unavailable."""
     try:
         end_date = suggest_end_date(csv_path)
@@ -85,12 +85,13 @@ def build_demo(
 
     def on_fill(end_date):
         try:
-            filled = fill_window(csv_path, end_date, m=5)
+            filled = fill_window(csv_path, end_date, m=21)
         except (OSError, ValueError) as exc:
             return gr.update(), f"Could not fill the table: {exc}", {}
         actual = filled.actual_next_close
         message = (
-            f"Filled 5 rows from {filled.dates[0]} to {filled.dates[-1]}."
+            f"Filled {len(filled.dates)} rows from {filled.dates[0]} to "
+            f"{filled.dates[-1]}."
         )
         if actual is not None:
             message += f" Actual next close is known ({actual:,.2f})."
@@ -185,7 +186,7 @@ def build_demo(
                     label="Test-period end date (YYYY-MM-DD)",
                     placeholder="e.g. 2026-05-04",
                 )
-                fill_button = gr.Button("Fill with the last 5 days of the dataset")
+                fill_button = gr.Button("Fill with the last 21 days of the dataset")
                 fill_status = gr.Markdown(
                     "Press the button to load a real window, or type values."
                 )
@@ -194,10 +195,10 @@ def build_demo(
                     value=initial_table,
                     headers=list(INPUT_COLUMNS),
                     datatype=["number"] * len(INPUT_COLUMNS),
-                    row_count=5,
+                    row_count=21,
                     column_count=len(INPUT_COLUMNS),
                     type="pandas",
-                    label="Input window (5 rows, oldest first)",
+                    label="Input window (21 rows, oldest first)",
                     interactive=True,
                 )
 

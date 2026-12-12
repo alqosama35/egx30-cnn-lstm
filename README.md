@@ -191,10 +191,10 @@ run above, and `pytest -q tests/`.
 .venv/bin/python -m app.demo
 ```
 
-The Gradio app loads a saved run (`results/cnn_lstm_m5_s0` by default), takes the
-last five days of Open, High, Low, Medium, Vol. and Change %, and shows the
+The Gradio app loads a saved run (`results/cnn_lstm_m21_s0` by default), takes the
+last 21 days of Open, High, Low, Medium, Vol. and Change %, and shows the
 predicted next close, the persistence value, and a plot. The default saved run is
-m = 5; the protocol result in this README is m = 21. The app never trains, never
+m = 21, matching the protocol result in this README. The app never trains, never
 writes a file, and makes no external call once the packages are installed. It
 shows the banner "Research demo, not trading advice; this model scores worse than
 persistence on the EGX test period." This command was **not run here**.
