@@ -23,7 +23,7 @@ different scale; it is not directly comparable and is listed in the report only 
 
 ## Reading these numbers
 
-- Neither model beats the persistence baseline on this test set. The EGX 30 test period (2025–2026) lies
+- Neither model beats the persistence baseline on this test set. The EGX 30 test period (13 Nov 2023 – 4 May 2026, 599 windows) lies
   far above the training range (prices roughly doubled), so the scaled inputs fall outside [0, 1] and the
   models extrapolate poorly. This is the failure mode the proposal anticipated.
 - The baseline is very unstable across seeds (RMSE ranges widely); the CNN-LSTM is more stable.
@@ -67,7 +67,7 @@ report results for the baseline in this table; the LSTM benchmark rows are not u
   target lies above the highest training price, and all test values of Open, High, Low and Medium are above
   the training maximum. The network's scaled outputs therefore saturate, which is the main reason our
   errors are large. This is a deviation (D-05), and it is measured, not assumed.
-- **Different data and period.** EGX 30 with a 2025–2026 test window versus DAX, DOW and S&P500 with
+- **Different data and period.** EGX 30 with a 13 Nov 2023 – 4 May 2026 test window versus DAX, DOW and S&P500 with
   periods that share a range with their training data.
 - **Single test period.** The paper's cells are three indices and three periods; ours is one index and one
   period, so it has no spread to compare against.
