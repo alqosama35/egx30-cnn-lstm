@@ -4,13 +4,28 @@ Usage::
 
     python -m src.run_experiment --model {cnn_lstm,baseline} --m {5,21,42} \
         --seed N --stage {val,test} [--confirm-final] [--csv PATH] \
-        [--out-dir PATH] [--epochs N] [--patience N]
+        [--out-dir PATH] [--epochs N] [--patience N] \
+        [--scaler-scope {train,all}]
 
 The pipeline is always: load and clean the CSV, build the configured features,
-make ``m``-day windows, split chronologically, fit a ``FeatureScaler`` on the
-training windows only, build the requested model, and train with early stopping
-on the validation loss. ``--epochs`` and ``--patience`` exist only to keep the
-smoke tests fast; omit them to use the values in :mod:`src.config`.
+make ``m``-day windows, split chronologically, fit a ``FeatureScaler``, build
+the requested model, and train with early stopping on the validation loss.
+``--epochs`` and ``--patience`` exist only to keep the smoke tests fast; omit
+them to use the values in :mod:`src.config`.
+
+Scaling scope
+-------------
+``--scaler-scope train`` (the default) fits the ``FeatureScaler`` on the
+training windows only, so validation and test values never influence the
+scaling statistics (project deviation D-05).
+
+``--scaler-scope all`` reproduces Song & Choi (2023, Sec. 3.2.1, Eq. 11): the
+scaler is fitted on the feature rows and target values of the **whole** series
+returned by :func:`src.data.features.build_features`, before windowing or
+splitting, and is then applied to the train, validation and test windows. This
+scope therefore uses test-period values in the scaling statistics. It exists
+**only** to reproduce the paper's setup and any result produced with it must
+disclose that test-period values were used for scaling.
 
 Stages
 ------
@@ -127,6 +142,16 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="override config.patience (smoke tests only)",
     )
+    parser.add_argument(
+        "--scaler-scope",
+        choices=("train", "all"),
+        default="train",
+        help=(
+            "fit the FeatureScaler on the train windows only (default) or on "
+            "the whole series, as in the paper (uses test-period values; for "
+            "reproduction only)"
+        ),
+    )
     return parser
 
 
@@ -208,29 +233,57 @@ def _run_name(model: str, m: int, seed: int) -> str:
 
 def _build_clean_windows(
     csv_path: Path, cfg: Config, m: int
-) -> tuple[Any, dict[str, Any]]:
-    """Load, feature-build, window and split the data chronologically."""
+) -> tuple[Any, dict[str, Any], np.ndarray, np.ndarray]:
+    """Load, feature-build, window and split the data chronologically.
+
+    The pre-window feature matrix and target are returned alongside the split so
+    that ``--scaler-scope all`` can fit on the whole series.
+    """
     clean_df = clean(load_raw(csv_path))
     features, target, dates = build_features(clean_df, cfg.features)
     xw, yw, idx = make_windows(features, target, m)
     split = chronological_split(xw, yw, idx, dates, cfg)
-    return clean_df, split
+    return clean_df, split, features, target
 
 
-def _prepare_train_val_data(csv_path: Path, cfg: Config, m: int) -> dict[str, Any]:
+def _fit_scaler(
+    split: dict[str, Any],
+    features: np.ndarray,
+    target: np.ndarray,
+    scaler_scope: str,
+) -> FeatureScaler:
+    """Fit a ``FeatureScaler`` according to the requested scope.
+
+    ``train`` uses the training windows only (deviation D-05). ``all`` uses
+    every row of ``X`` and every value of ``y`` from ``build_features``, which
+    includes the test period and mirrors the paper's Eq. 11.
+    """
+    if scaler_scope == "all":
+        return FeatureScaler().fit(features, target)
+    if scaler_scope != "train":
+        raise ValueError(f"unknown scaler scope: {scaler_scope!r}")
+    train = split["train"]
+    return FeatureScaler().fit(train["Xw"], train["yw"])
+
+
+def _prepare_train_val_data(
+    csv_path: Path, cfg: Config, m: int, scaler_scope: str = "train"
+) -> dict[str, Any]:
     """Return scaled train/validation arrays only (never test arrays).
 
     ``chronological_split`` (required by the protocol) produces all three
     branches, so the test branch is dropped immediately, before scaling or any
-    evaluation. No validation helper accepts a test argument.
+    evaluation. No validation helper accepts a test argument. With
+    ``scaler_scope="all"`` the scaler is still fitted on the whole series, as
+    the paper does, so this opt-in scope does use test-period values.
     """
-    clean_df, split = _build_clean_windows(csv_path, cfg, m)
+    clean_df, split, features, target = _build_clean_windows(csv_path, cfg, m)
     split.pop("test", None)
 
     train = split["train"]
     val = split["val"]
 
-    scaler = FeatureScaler().fit(train["Xw"], train["yw"])
+    scaler = _fit_scaler(split, features, target, scaler_scope)
     return {
         "scaler": scaler,
         "counts": {"train": int(len(train["yw"])), "val": int(len(val["yw"]))},
@@ -242,15 +295,17 @@ def _prepare_train_val_data(csv_path: Path, cfg: Config, m: int) -> dict[str, An
     }
 
 
-def _prepare_test_data(csv_path: Path, cfg: Config, m: int) -> dict[str, Any]:
+def _prepare_test_data(
+    csv_path: Path, cfg: Config, m: int, scaler_scope: str = "train"
+) -> dict[str, Any]:
     """Return scaled train/validation/test arrays plus the price series."""
-    clean_df, split = _build_clean_windows(csv_path, cfg, m)
+    clean_df, split, features, target = _build_clean_windows(csv_path, cfg, m)
 
     train = split["train"]
     val = split["val"]
     test = split["test"]
 
-    scaler = FeatureScaler().fit(train["Xw"], train["yw"])
+    scaler = _fit_scaler(split, features, target, scaler_scope)
     return {
         "scaler": scaler,
         "counts": {
@@ -396,6 +451,7 @@ def _build_run_info(
     cfg: Config,
     counts: dict[str, int],
     wall_time: float,
+    scaler_scope: str,
 ) -> dict[str, Any]:
     """Build the metadata written to ``run_info.json``."""
     versions = _package_versions()
@@ -404,6 +460,7 @@ def _build_run_info(
         "m": m,
         "seed": seed,
         "stage": stage,
+        "scaler_scope": scaler_scope,
         "git_commit": _git_commit(),
         "python": versions["python"],
         "tensorflow": versions["tensorflow"],
@@ -439,6 +496,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     m: int = args.m
     seed: int = args.seed
     stage: str = args.stage
+    scaler_scope: str = args.scaler_scope
     run_dir = out_dir / _run_name(model_name, m, seed)
 
     if stage == "test":
@@ -459,9 +517,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     started = time.perf_counter()
 
     data = (
-        _prepare_test_data(csv_path, cfg, m)
+        _prepare_test_data(csv_path, cfg, m, scaler_scope)
         if stage == "test"
-        else _prepare_train_val_data(csv_path, cfg, m)
+        else _prepare_train_val_data(csv_path, cfg, m, scaler_scope)
     )
 
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -533,6 +591,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "model": model_name,
                 "m": m,
                 "seed": seed,
+                "scaler_scope": scaler_scope,
                 "metrics": metrics,
                 "timestamp_utc": _utc_timestamp(),
                 "run_info": str(run_dir / "run_info.json"),
@@ -545,7 +604,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     wall_time = time.perf_counter() - started
     _write_json(
         _build_run_info(
-            model_name, m, seed, stage, cfg, data["counts"], wall_time
+            model_name, m, seed, stage, cfg, data["counts"], wall_time, scaler_scope
         ),
         run_dir / "run_info.json",
     )
