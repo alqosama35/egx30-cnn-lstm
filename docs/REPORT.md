@@ -77,11 +77,13 @@ Our scaled values are mean ± sample standard deviation over seeds; paper values
 | Our CNN-LSTM, m = 21 (seeds 0-4) | 0.0144 ± 0.0125 | 0.0852 ± 0.0406 | 1,078.1 ± 513.3 | 1,403.8 ± 647.3 |
 | Our LSTM baseline, m = 21 (seeds 0-4) | 2.1501 ± 2.7636 | 1.0626 ± 1.0429 | 13,442.0 ± 13,193.1 | 14,264.5 ± 13,256.1 |
 | Persistence, m = 21 | - | - | 344.7 | 492.6 |
+| Our CNN-LSTM, original, m = 5 (seeds 0-2) | 0.1600 ± 0.0305 | 0.3444 ± 0.0484 | 4,357.2 ± 611.7 | 5,044.3 ± 497.9 |
+| Persistence, m = 5 | - | - | 343.9 | 491.5 |
 | Bonus variant, change target, m = 5 (seeds 0-2) | 0.0017 ± 0.0000 | 0.0300 ± 0.0002 | 379.3 ± 2.4 | 520.2 ± 2.6 |
 
 The paper uses other data, and it does not state which rows its scaler is fitted on, so its scaled numbers are not directly comparable with ours. Persistence has no scaled metric.
 
-**Window warning.** Persistence depends on the window. The persistence row uses the m = 21 test windows and is the reference only for the m = 21 arms, not for the m = 5 bonus row.
+**Window warning.** Compare rows only at the same window: m = 21 rows with each other, and m = 5 rows with each other.
 
 ![Actual vs predicted](figures/actual_vs_predicted.png)
 
@@ -115,11 +117,21 @@ One change only: the target is the next-day change `Price[t+1] - Price[t]`, scal
 
 **Validation (seeds 0-2, price scale).** The variant has validation RMSE 278.5 ± 0.5 and MAE 207.0 ± 0.5. Validation persistence has RMSE 266.4 and MAE 197.6. The decision rule was to adopt only if the variant's mean validation RMSE is at least 5% lower than the original's and lower on at least 2 of 3 seeds. The original m = 5 mean validation RMSE is 738.6 ± 272.1, so the rule passed mechanically: the variant is more than 5% lower and lower on 3 of 3 seeds. The variant is still slightly worse than persistence.
 
-**Test (m = 5, 599 windows, price scale).** The variant has MAE 379.3 ± 2.4, MSE 270,561.7 ± 2,692.7 and RMSE 520.2 ± 2.6. Persistence at m = 5 has MAE 343.9, MSE 241,613 and RMSE 491.5. The variant is not adopted.
+**Test (m = 5, 599 windows, seeds 0-2, price scale).**
+
+| Model | MAE | RMSE |
+|---|---:|---:|
+| Original (price level, ReLU) | 4,357.2 ± 611.7 | 5,044.3 ± 497.9 |
+| Variant (price change, linear) | 379.3 ± 2.4 | 520.2 ± 2.6 |
+| Persistence | 343.9 | 491.5 |
+
+The variant is far better than the original on the same data and split, but it does not beat persistence, so it is not adopted as the main model.
+
+**Why it helped (likely explanation).** Test prices are above the training range. The original must predict a price level it never saw. The variant only predicts the change and adds it to today's price.
 
 **Diagnosis.** On validation only, the correlation between predicted and actual change is about 0.02 (0.023, 0.021, 0.018). Sign agreement is 42.5%, the mean absolute predicted change is 43.9-47.0 against an actual 197.55, and the predicted change standard deviation is about 11-12. The change predictions are therefore small and close to persistence. The corrected runs do not establish why the best epoch is 1.
 
-The original m = 5 test comparison is missing: the corrected original m = 5 folders contain validation artifacts only. The test set was used a second time for the bonus, and nothing was changed after seeing the numbers.
+The test set was used again for the bonus: first for the variant, later for the original at m = 5 to complete the comparison. Nothing was changed after seeing either result.
 
 **Demo app.** `demo.py` is a small Gradio app that loads the saved m = 21 seed-0 weights and shows the predicted next close from the last 21 rows; run it with `.venv/bin/python demo.py`. It is for illustration only, trains nothing and writes no files.
 
@@ -134,6 +146,6 @@ The original m = 5 test comparison is missing: the corrected original m = 5 fold
 
 ## 9. Limitations and reproduction
 
-Limitations: one dataset (EGX 30); one protocol window (m = 21, chosen on validation); seeds 0-4 for the protocol and 0-2 for the paper reproduction and the bonus; CPU only; the test period lies above the training range, so train-only scaled inputs fall outside [0, 1]; the test set was reused for the bonus. The volume-gap effect, framework-version effect, reproduction-data contribution and CPU-versus-GPU difference are not verified.
+Limitations: one dataset (EGX 30); one protocol window (m = 21, chosen on validation); seeds 0-4 for the protocol and 0-2 for the paper reproduction and the bonus; CPU only; the test period lies above the training range, so train-only scaled inputs fall outside [0, 1]; the test set was used more than once (main results, bonus variant, original at m = 5). The volume-gap effect, framework-version effect, reproduction-data contribution and CPU-versus-GPU difference are not verified.
 
 Setup, training and demo commands are in [README](../README.md). Validation trains on the validation split; `--test` evaluates the test split once. The recorded test results must not be overwritten.

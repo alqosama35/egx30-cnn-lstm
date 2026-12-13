@@ -113,6 +113,8 @@ Test set, price scale (EGX 30 points), mean ± sample std over seeds:
 | Persistence (tomorrow = today), m = 21 | 344.7 | 242,622.1 | 492.6 |
 | CNN-LSTM original, level target, m = 21 (seeds 0-4) | 1,078.1 ± 513.3 | 2,305,915.8 ± 1,999,463.5 | 1,403.8 ± 647.3 |
 | LSTM baseline, m = 21 (seeds 0-4) | 13,442.0 ± 13,193.1 | 344,056,208.2 ± 442,230,903.3 | 14,264.5 ± 13,256.1 |
+| Persistence (tomorrow = today), m = 5 | 343.9 | 241,612.9 | 491.5 |
+| CNN-LSTM original, level target, m = 5 (seeds 0-2) | 4,357.2 ± 611.7 | 25,610,549.8 ± 4,880,789.2 | 5,044.3 ± 497.9 |
 | CNN-LSTM bonus variant, change target, m = 5 (seeds 0-2) | 379.3 ± 2.4 | 270,561.7 ± 2,692.7 | 520.2 ± 2.6 |
 
 The CNN-LSTM does **not** beat persistence on the m = 21 test windows
