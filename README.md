@@ -75,8 +75,8 @@ Bonus next-day-change variant (omit `--out` to write into `results/bonus/`):
 .venv/bin/python train.py --model cnn_lstm --delta --m 5 --seed 0 --out tryout/bonus
 ```
 
-Paper datasets with whole-series scaling (assumed for the paper, which does not state it) (`--scale-all` also uses
-test-period values in the scaler, so use it for the paper reproduction only):
+Paper datasets with whole-series scaling (`--scale-all`; the paper does not state its scaling range). It also uses
+test-period values in the scaler, so use it for the paper reproduction only:
 
 ```bash
 .venv/bin/python train.py --model cnn_lstm --m 5 --seed 0 --csv data/paper/dax_long.csv --scale-all --test --out tryout/paper/dax_long
