@@ -28,7 +28,7 @@ Source: https://github.com/markraouf10/EGX30-Analysis/blob/main/data/EGX_30_Hist
 5. Features (paper, Sec. 3.2.2): Open, High, Low, Medium = (High+Low)/2, Volume, Change %. Target: next-day close (Price).
 
 ## Splits
-Chronological 72% / 8% / 20% (train / validation / test), per the paper's 80/20 with the last 10% of the first 80% held out for validation. The counts below come from `scripts/split_counts.py`, and the test period is the 20% chronological tail.
+Chronological 72% / 8% / 20% (train / validation / test), per the paper's 80/20 with the last 10% of the first 80% held out for validation. The counts below were built from the JSON files in `results/` by code available at git tag `full-version`, and the test period is the 20% chronological tail.
 
 A window for target row `t` uses `m` input rows `X[t - m + 1 : t + 1]` and the next-day close `Price[t + 1]` as its label. The first and last target dates are the boundary dates returned by the split for each split's first and last target row. Raw CSV rows covered counts the contiguous rows touched by a split, including the `m - 1` history rows of its first window and the target row of its last window, so adjacent splits overlap by `m` rows (the previous split's last target row is part of the next split's first window).
 

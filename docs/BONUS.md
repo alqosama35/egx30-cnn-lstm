@@ -43,7 +43,7 @@ the original level model's, and lower on 3 of 3 seeds).
 
 ## Test pass (disclosed second use of the EGX test set)
 The mechanical rule passed, so the variant was evaluated once on the test set, for seeds 0, 1 and 2, with
-`--confirm-final` (one `test_final.json` per seed under `results/bonus/`). This is a second use of the EGX
+`--test` (one `test_final.json` per seed under `results/bonus/`). This is a second use of the EGX
 test period: the original model had already been evaluated on it. Nothing was changed after seeing these
 numbers. The corrected original m = 5 test runs are not available (the corrected `results/cnn_lstm_m5_s*`
 folders are validation-only, and the earlier m = 5 test runs were superseded), so no original-level m = 5 test

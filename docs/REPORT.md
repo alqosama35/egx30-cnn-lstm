@@ -76,7 +76,7 @@ For context, the file has 9 missing `Vol.` values and no other gaps; 93 rows vio
 
 ![CNN-LSTM block diagram](figures/cnn_lstm_block.png)
 
-The diagram is generated from `build_cnn_lstm(5, 6, cfg)` at 150 dpi (docs/REPORT_MODEL.md). Shapes in the layer table are for m = 5 and F = 6; changing m changes only the first dimension of the Input and Conv1D outputs, not the parameter counts (docs/REPORT_MODEL.md).
+The diagram is generated from `cnn_lstm(5, 6)` in `model.py` at 150 dpi (docs/REPORT_MODEL.md). Shapes in the layer table are for m = 5 and F = 6; changing m changes only the first dimension of the Input and Conv1D outputs, not the parameter counts (docs/REPORT_MODEL.md).
 
 **Layer table (m = 5, F = 6).**
 
@@ -141,6 +141,10 @@ Source: docs/REPORT_MODEL.md. Deviation IDs are defined in docs/DEVIATIONS.md.
 
 Source: docs/tables/test_table.md.
 
+![Actual vs predicted](figures/actual_vs_predicted.png)
+
+Actual and predicted close for the CNN-LSTM with m = 21 and seed 0 on the test period. This single seed has a lower error (MAE 658.8) than the five-seed mean (1,078.1).
+
 **Window note.** Persistence depends on the window, so compare it only with arms evaluated on the same windows. The persistence row above uses the m = 21 test windows and is not the reference for the m = 5 bonus row (docs/tables/test_table.md; README.md). The original seeds 0-2 comparison at m = 5 is not available, because the corrected `results/cnn_lstm_m5_s*` folders contain validation artifacts only (docs/tables/test_table.md).
 
 **Training curves.** `loss.png` stores the training and validation loss per epoch next to each run's other artifacts (docs/tables/test_table.md):
@@ -199,23 +203,19 @@ Sources: docs/tables/validation_grid.md (bonus part); docs/BONUS.md for the pers
 
 Source: docs/BONUS.md.
 
-**Disclosure of the second test use.** The mechanical decision rule passed on validation, so the variant was evaluated once on the test set for seeds 0, 1 and 2 with `--confirm-final` (one `test_final.json` per seed under `results/bonus/`) (docs/BONUS.md). This is a second use of the EGX test period: the original model had already been evaluated on it, and nothing was changed after seeing these numbers (docs/BONUS.md; docs/DEVIATIONS.md, D-14).
+**Disclosure of the second test use.** The mechanical decision rule passed on validation, so the variant was evaluated once on the test set for seeds 0, 1 and 2 with `--test` (one `test_final.json` per seed under `results/bonus/`) (docs/BONUS.md). This is a second use of the EGX test period: the original model had already been evaluated on it, and nothing was changed after seeing these numbers (docs/BONUS.md; docs/DEVIATIONS.md, D-14).
 
 **Decision.** The variant is **not adopted** (docs/BONUS.md). Its mean validation RMSE is 278.5, slightly worse than validation persistence 266.4, and its test RMSE is 520.2, worse than m = 5 persistence 491.5 (docs/BONUS.md). It therefore does not beat persistence on validation or test (docs/BONUS.md). This report does not claim that the variant helped and does not state a mechanism for the epoch-1 stop as established (docs/BONUS.md).
 
 ## 8. Demo app (R39)
 
-The demo is `app/demo.py`, a Gradio UI (app/demo.py; README.md). Run it from the repository root with (README.md):
+The demo is `demo.py`, a small Gradio app (README.md). Run it from the repository root with (README.md):
 
 ```bash
-.venv/bin/python -m app.demo
+.venv/bin/python demo.py
 ```
 
-The app loads a saved run (`results/cnn_lstm_m5_s0` by default), takes the last five days of Open, High, Low, Medium, Vol. and Change %, and shows the predicted next close, the persistence value, and a plot (README.md). The default saved run is m = 5, while the protocol result is m = 21 (README.md).
-
-The honesty banner shown is: "Research demo, not trading advice; this model scores worse than persistence on the EGX test period." (README.md; app/demo.py).
-
-The app loads saved weights and the stored scaler only; it never trains, never writes a file, and makes no external call once the packages are installed (README.md; app/demo.py). Sharing and telemetry are disabled (app/demo.py).
+It loads the saved weights in `results/cnn_lstm_m21_s0/weights.keras`, takes the last 21 rows of Open, High, Low, Medium, Vol. and Change %, and shows the predicted next close (README.md). The prediction is for illustration only and is not trading advice. The app never trains, never writes a file, and makes no external call once the packages are installed (demo.py). Telemetry is disabled (demo.py). The weights are not in git; create them with `train.py` first (README.md).
 
 ## 9. Deviations (R52)
 
@@ -251,35 +251,31 @@ The commands below are copied from README.md.
 ```bash
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m pytest -q tests/
+.venv/bin/python -m pytest test_data.py -q
 ```
 
 **Validation stage** (README.md):
 
 ```bash
-.venv/bin/python -m src.run_experiment --model cnn_lstm --m 21 --seed 0 --stage val
+.venv/bin/python train.py --model cnn_lstm --m 21 --seed 0 --out tryout
 ```
 
 **Test stage** (README.md):
 
 ```bash
-.venv/bin/python -m src.run_experiment --model cnn_lstm --m 21 --seed 0 --stage test --confirm-final
+.venv/bin/python train.py --model cnn_lstm --m 21 --seed 0 --test --out tryout
 ```
 
-**Paper reproduction data fetch** (README.md; needs network access and was not run here):
-
-```bash
-.venv/bin/python scripts/fetch_paper_indices.py
-```
+**Paper reproduction data** (README.md): the nine paper CSVs and `MANIFEST.json` are already in `data/paper/`; the fetch code is available at git tag `full-version`.
 
 **One paper-reproduction cell** (README.md):
 
 ```bash
-.venv/bin/python -m src.run_experiment --model cnn_lstm --m 5 --seed 0 --stage test --confirm-final --csv data/paper/dax_long.csv --scaler-scope all --out-dir results/paper/dax_long
+.venv/bin/python train.py --model cnn_lstm --m 5 --seed 0 --csv data/paper/dax_long.csv --scale-all --test --out tryout/paper/dax_long
 ```
 
 **Demo** (README.md):
 
 ```bash
-.venv/bin/python -m app.demo
+.venv/bin/python demo.py
 ```

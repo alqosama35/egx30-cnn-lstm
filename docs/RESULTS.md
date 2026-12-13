@@ -12,7 +12,7 @@ The earlier m = 5 test results were superseded and are not part of the corrected
 
 ## Validation grid (price scale)
 
-Every value is read from `results/summary_val.csv` by the table generator; the full generated table is `docs/tables/validation_grid.md`. Cells are mean ± sample deviation (`ddof = 1`) over the seeds present (n = 5 for seeds 0-4), in EGX 30 points.
+Every value was read from the JSON files in `results/` by code available at git tag `full-version`; the full generated table is `docs/tables/validation_grid.md`. Cells are mean ± sample deviation (`ddof = 1`) over the seeds present (n = 5 for seeds 0-4), in EGX 30 points.
 
 | Model | m | n | val RMSE (price) | val MAE (price) |
 |---|---:|---:|---:|---:|
