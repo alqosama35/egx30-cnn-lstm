@@ -24,7 +24,7 @@ Models," *Applied Sciences*, 13(7), 4644, 2023. DOI: 10.3390/app13074644
 Source: https://github.com/markraouf10/EGX30-Analysis/blob/main/data/EGX_30_Historical_Data.csv
 (the team's copy is byte-identical). The original data is from Investing.com.
 That GitHub repository has **no licence file**, so reuse rights are **not
-confirmed**; see `docs/dataset_report.md` before redistributing the file.
+confirmed**; see `docs/REPORT.md` before redistributing the file.
 
 The paper's own datasets are already in `data/paper/` (DAX, DOW, S&P 500).
 
@@ -75,7 +75,7 @@ Bonus next-day-change variant (omit `--out` to write into `results/bonus/`):
 .venv/bin/python train.py --model cnn_lstm --delta --m 5 --seed 0 --out tryout/bonus
 ```
 
-Paper datasets with the paper's whole-series scaling (`--scale-all` also uses
+Paper datasets with whole-series scaling (assumed for the paper, which does not state it) (`--scale-all` also uses
 test-period values in the scaler, so use it for the paper reproduction only):
 
 ```bash
@@ -117,8 +117,8 @@ Test set, price scale (EGX 30 points), mean ± sample std over seeds:
 
 The CNN-LSTM does **not** beat persistence on the m = 21 test windows
 (RMSE 1,403.8 versus 492.6). Persistence depends on the window, so compare it
-only with runs on the same windows. The full analysis is in `docs/RESULTS.md`
-and `docs/BONUS.md`; the paper comparison is in `docs/REPRODUCTION.md`.
+only with runs on the same windows. The full analysis is in `docs/REPORT.md`;
+the paper comparison is in `docs/tables/paper_repro.md`.
 
 ## Academic integrity
 

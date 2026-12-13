@@ -1,10 +1,6 @@
 # Paper reproduction: paper Table 3 vs our corrected runs
 
-The paper values are the CNN-LSTM one-step rows of Song & Choi (2023), Table 3, copied from `docs/REPRODUCTION.md` (they also appear in `/tmp/claude-1000/make_repro.py`); they are not invented. Our values are the mean over seeds 0-2 from the corrected runs in `results/paper/<key>/cnn_lstm_m<m>_s<seed>/test_final.json`, on the scaled scale (the paper's MinMax fitted on the whole series).
-
-A ratio below one means ours is lower than the paper's. Each cell has three seeds; `n` is shown in the summary below.
-
-Cells: 27 (9 datasets x 3 windows); runs: 81 (3 seeds per cell).
+Paper values are the CNN-LSTM one-step rows of Song & Choi (2023), Table 3. Our values are means over seeds 0-2 from the corrected runs, on the scaled scale (whole-series MinMax). A ratio below one means ours is lower. Cells: 27 (9 datasets x 3 windows); runs: 81 (3 seeds per cell).
 
 ## MSE
 
